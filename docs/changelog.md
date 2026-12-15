@@ -27,6 +27,9 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 - `ModLoader` reads `origin.json` (`mainClass`, `version`) when the manifest has no
   `Origin-Mod-Class`.
 - Documentation in `docs/`.
+- Release workflow (`.github/workflows/release.yml`): `v*` tags publish a GitHub release, and
+  pushes to `main` replace a rolling `nightly` prerelease. Both attach the portable zip, the MDK zip,
+  and the itemAPI and helloMod jars. Each build is checked by a headless mod-loading smoke test.
 
 ### Changed
 
