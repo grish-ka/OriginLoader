@@ -1,6 +1,7 @@
 package com.mojang.rubydung.gui;
 
 import com.mojang.rubydung.event.OriginEvents;
+import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
 
@@ -32,6 +33,7 @@ public final class Screens {
         screen.setup(Display.getDisplayMode().getWidth(), Display.getDisplayMode().getHeight());
         OriginEvents.fireScreenOpen(screen);
         if (Mouse.isCreated()) Mouse.setGrabbed(false);
+        if (Keyboard.isCreated()) Keyboard.enableRepeatEvents(true); // holding a key repeats in text fields
     }
 
     /** Closes the current screen and returns to the game, grabbing the mouse again. */
@@ -41,5 +43,6 @@ public final class Screens {
         current = null;
         old.onClose();
         if (Mouse.isCreated()) Mouse.setGrabbed(true);
+        if (Keyboard.isCreated()) Keyboard.enableRepeatEvents(false);
     }
 }

@@ -35,7 +35,10 @@ public class PauseScreen extends Screen {
     @Override
     public void tick() {
         if (this.savedTicks > 0) this.savedTicks--;
-        this.save.label = this.savedTicks > 0 ? "Level Saved" : "Save Level";
+        // A mod showing a world that isn't yours (e.g. multiplayer) turns saving off
+        boolean canSave = RubyDung.getInstance().getLevel().isSavingEnabled();
+        this.save.enabled = canSave;
+        this.save.label = !canSave ? "Saving Off" : this.savedTicks > 0 ? "Level Saved" : "Save Level";
     }
 
     @Override

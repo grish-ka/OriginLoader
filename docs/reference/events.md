@@ -82,6 +82,30 @@ OriginEvents.registerScreenOpen(screen -> {
 Runs whenever a screen opens, after its `init()` has laid out its buttons. See
 [Menus and Screens](menus.md).
 
+## Tick
+
+```java
+OriginEvents.registerTick(() -> { /* 60 times a second */ });
+```
+
+Runs at the end of every game tick (60 a second), after the player and any open screen have
+ticked. It also runs while a menu pauses the game, so network code and timers keep going. It runs on
+the game thread, which makes it the safe place to change the level with data another thread received.
+
+## World rendering
+
+```java
+OriginEvents.registerWorldRender(partialTick -> { /* GL11 calls in world coordinates */ });
+```
+
+Runs every frame after the level is drawn and before the block highlight. The camera is set up, so
+coordinates are world blocks (1 unit = 1 block, y up). Depth test is on; fog, face culling,
+texturing and blending are off. Leave the matrix stack as you found it (`glPushMatrix` /
+`glPopMatrix`); the engine resets colour, texturing and blending afterwards. `partialTick` (0-1) is
+how far the frame is between two ticks, for smooth movement.
+
+[Origin Multiplayer](../mods/originmultiplayer.md) uses it to draw other players.
+
 ## Post-init
 
 ```java

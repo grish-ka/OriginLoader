@@ -34,6 +34,14 @@ public class Player {
       this.setPos(x, y, z);
    }
 
+   /** Moves the player to (x, y, z) (the centre of its bounding box) and stops any movement. */
+   public void teleport(float x, float y, float z) {
+      this.xd = 0.0F;
+      this.yd = 0.0F;
+      this.zd = 0.0F;
+      this.setPos(x, y, z);
+   }
+
    private void setPos(float x, float y, float z) {
       // Also the previous position, so the camera never interpolates from (0, 0, 0) or across a teleport
       this.xo = x;
