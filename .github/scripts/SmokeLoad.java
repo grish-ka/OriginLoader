@@ -34,7 +34,7 @@ public class SmokeLoad {
             if (!m.isLoaded()) fail("mod " + m.fileName + " failed to load: " + m.error);
         }
         ModInfo itemApi = mods.stream().filter(m -> m.id.equals("itemapi")).findFirst().orElse(null);
-        if (itemApi == null || !itemApi.name.equals("itemAPI") || !itemApi.version.equals("1.0.0")) {
+        if (itemApi == null || !itemApi.name.equals("itemAPI") || !itemApi.version.equals("1.0.1")) {
             fail("itemAPI's origin.json metadata was not picked up: " + itemApi);
         }
         if (mods.stream().noneMatch(m -> m.id.equals("originmp") && m.isLoaded())) fail("Origin Multiplayer did not load");

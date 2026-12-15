@@ -6,7 +6,11 @@ import com.grishka.itemapi.item.ItemStack;
 import com.mojang.rubydung.ModLoader;
 import org.lwjgl.opengl.GL11;
 
-/** 2D drawing helpers for the HUD pass (screen pixels, origin top-left). */
+/**
+ * Item drawing for the HUD pass and screens (screen pixels, origin top-left): {@link #drawStack},
+ * {@link #drawIcon}, {@link #drawCube}. For rectangles and text use the engine's
+ * {@link com.mojang.rubydung.gui.Gui} and {@link com.mojang.rubydung.gui.Font}.
+ */
 public final class Gui {
     private static final float CELL = 1.0F / 16.0F;
     // A hair inside the cell, like Tile.render, so neighbouring atlas cells don't bleed in
@@ -49,7 +53,10 @@ public final class Gui {
             drawIcon(item.getIconU(), item.getIconV(), x, y, size);
         }
         if (stack.getCount() > 1) {
-            TinyFont.drawNumber(stack.getCount(), x + size + 1, y + size + 1, 2);
+            // Bottom-right corner, in the engine font
+            String count = Integer.toString(stack.getCount());
+            com.mojang.rubydung.gui.Font.drawShadow(count, x + size + 2 - com.mojang.rubydung.gui.Font.width(count, 2),
+                y + size + 2 - com.mojang.rubydung.gui.Font.GLYPH_HEIGHT * 2, 2, 0xFFFFFF);
         }
     }
 

@@ -1,7 +1,7 @@
 {
   "id": "itemapi",
   "name": "itemAPI",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "mainClass": "com.grishka.itemapi.ItemAPIMod",
   "description": "Items, stacks, a player inventory with hotbar, and block items for OriginLoader."
 }

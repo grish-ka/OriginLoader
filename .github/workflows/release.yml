@@ -132,7 +132,7 @@ jobs:
     - name: Publish tagged release
       if: startsWith(github.ref, 'refs/tags/')
       run: |
-          # Versions with a suffix (1.0.0-alpha.5) are prereleases
+          # Versions with a suffix (e.g. 1.1.0-beta.1) are prereleases
           prerelease=""
           case "${GITHUB_REF_NAME}" in *-*) prerelease="--prerelease" ;; esac
           gh release create "${GITHUB_REF_NAME}" release/* \

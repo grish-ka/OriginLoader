@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'me.grishka'
-version = '1.0.0-alpha.5'
+version = '1.0.0'
 
 // MANDATORY: This tells the 'run' task which class to launch
 application {
@@ -54,6 +54,17 @@ tasks.register('BuildExamples') {
                 commandLine gradlew, 'clean', 'build'
             }
 
+            // Replace older versions of the same mod (itemAPI-1.0.0.jar when itemAPI-1.0.1.jar arrives),
+            // or both would load: here and in the `gradlew run` folder
+            fileTree("${modDir}/build/libs") { include '*.jar' }.each { built ->
+                def baseName = built.name.replaceFirst(/-\d[^-]*(-[^.]*)?\.jar$/, '')
+                ['src/main/resources/mods', "$buildDir/dist/.minecraft/mods"].each { dir ->
+                    fileTree(dir) { include "${baseName}-*.jar" }.each { old ->
+                        if (old.name != built.name) delete old
+                    }
+                }
+            }
+
             copy {
                 from "${modDir}/build/libs"
                 include '*.jar'
@@ -72,7 +83,8 @@ tasks.build {
 // CI/CD Task: Assembles the .minecraft directory structure
 tasks.register('assembleMinecraftDist', Copy){
     dependsOn jar
-    
+    mustRunAfter 'BuildExamples' // copy the freshly built mods, not the previous ones
+
     into "$buildDir/dist/.minecraft"
 
     // Place the JAR directly in the versions folder
@@ -99,9 +111,17 @@ tasks.register('packageReleaseZip', Zip) {
     archiveBaseName = "OriginLoader-${project.version}-Portable"
     destinationDirectory = file("$buildDir/distributions")
 
-    // 1. Pack the entire .minecraft folder built by assembleMinecraftDist
+    // 1. Pack the .minecraft folder built by assembleMinecraftDist. That folder is also where
+    //    `gradlew run` plays, so leave out its saves, logs, settings and mods: the mods come
+    //    straight from src/main/resources/mods below, so stale or hand-added jars never ship.
+    //    (Patterns here are relative to the source folder, not to the path in the zip.)
     into(".minecraft") {
-        from "$buildDir/dist/.minecraft"
+        from("$buildDir/dist/.minecraft") {
+            exclude "worlds", "worlds/**", "logs", "logs/**", "config", "config/**", "mods", "mods/**"
+        }
+    }
+    into(".minecraft/mods") {
+        from("src/main/resources/mods") { include "*.jar" }
     }
 
     // 2. Include natives inside .minecraft/bin/natives
@@ -117,9 +137,6 @@ tasks.register('packageReleaseZip', Zip) {
             include "run.bat", "run.sh", "run-server.bat", "run-server.sh", "README.txt"
         }
     }
-
-    // build/dist/.minecraft is also where `gradlew run` plays: leave its saves, logs and settings out
-    exclude ".minecraft/worlds/**", ".minecraft/logs/**", ".minecraft/config/**"
 }
 tasks.register('packageMDKZip', Zip) {
     group = 'distribution'

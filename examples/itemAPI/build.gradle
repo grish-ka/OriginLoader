@@ -4,15 +4,15 @@ plugins {
 }
 
 group = 'com.grishka'
-version = '1.0.0'
+version = '1.0.1'
 
 originMod {
     MODID = 'itemapi'
-    MODVERSION = '1.0.0'
+    MODVERSION = '1.0.1'
 }
 
 base {
-    archivesName = 'itemAPI'   // -> build/libs/itemAPI-1.0.0.jar
+    archivesName = 'itemAPI'   // -> build/libs/itemAPI-1.0.1.jar
 }
 
 java {

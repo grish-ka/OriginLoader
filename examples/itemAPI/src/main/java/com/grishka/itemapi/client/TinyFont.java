@@ -1,6 +1,11 @@
 package com.grishka.itemapi.client;
 
-/** 3x5 pixel digits drawn as quads; the engine has no font. */
+/**
+ * 3x5 pixel digits drawn as quads, from before the engine had a font.
+ *
+ * @deprecated itemAPI now draws counts with {@link com.mojang.rubydung.gui.Font}; kept so mods using it still load.
+ */
+@Deprecated
 public final class TinyFont {
     private static final String[] DIGITS = {
         "111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001",
