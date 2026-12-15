@@ -1,0 +1,38 @@
+import com.mojang.rubydung.ModLoader;
+import com.mojang.rubydung.OriginDirectories;
+import com.mojang.rubydung.level.Tile;
+
+/**
+ * Release smoke test: loads the mods from an unpacked portable zip (user.home must point at the
+ * folder holding .minecraft) without opening a window, and fails if itemAPI or helloMod didn't load.
+ * Run: java -Duser.home=<dir> -cp <dir>/.minecraft/versions/rd-132211.jar SmokeLoad.java
+ */
+public class SmokeLoad {
+    public static void main(String[] args) throws Exception {
+        OriginDirectories.init();
+        ModLoader.loadMods();
+        ClassLoader cl = ModLoader.getModClassLoader();
+
+        Class<?> blocks = Class.forName("com.grishka.itemapi.block.BlockIntegration", true, cl);
+        int wrapped = 0;
+        for (Tile t : Tile.tiles) {
+            if (t == null) continue;
+            Object item = blocks.getMethod("getItem", Tile.class).invoke(null, t);
+            System.out.println("tile #" + t.id + " -> " + item);
+            if (item == null) fail("tile #" + t.id + " has no item");
+            wrapped++;
+        }
+        // grass + rock + helloMod's test block
+        if (wrapped < 3) fail("expected at least 3 tiles with items, got " + wrapped + " (did helloMod load?)");
+
+        Object inv = Class.forName("com.grishka.itemapi.ItemAPI", true, cl).getMethod("getInventory").invoke(null);
+        Object first = inv.getClass().getMethod("getStack", int.class).invoke(inv, 0);
+        if (first == null) fail("creative inventory is empty");
+        System.out.println("SMOKE OK: " + wrapped + " block items, slot 0 = " + first);
+    }
+
+    private static void fail(String why) {
+        System.err.println("SMOKE FAILED: " + why);
+        System.exit(1);
+    }
+}

@@ -1,6 +1,10 @@
 package com.mojang.rubydung;
 
+import com.mojang.rubydung.event.BlockBreakEvent;
+import com.mojang.rubydung.event.BlockPlaceEvent;
+import com.mojang.rubydung.event.OriginEvents;
 import com.mojang.rubydung.level.Chunk;
+import com.mojang.rubydung.level.Tile;
 import com.mojang.rubydung.level.Level;
 import com.mojang.rubydung.level.LevelRenderer;
 import com.mojang.rubydung.OriginDirectories;
@@ -191,15 +195,39 @@ public class RubyDung implements Runnable {
    public void render(float a) {
       float xo = Mouse.getDX();
       float yo = Mouse.getDY();
-      this.player.turn(xo, yo);
+      if (!OriginEvents.isInputCaptured()) {
+         this.player.turn(xo, yo);
+      }
       this.pick(a);
 
       while (Mouse.next()) {
-         if (Mouse.getEventButton() == 1 && Mouse.getEventButtonState() && this.hitResult != null) {
-            this.level.setTile(this.hitResult.x, this.hitResult.y, this.hitResult.z, 0);
+         int button = Mouse.getEventButton();
+         boolean down = Mouse.getEventButtonState();
+         int wheel = Mouse.getEventDWheel();
+         if (wheel != 0) {
+            OriginEvents.fireMouseWheel(wheel);
          }
 
-         if (Mouse.getEventButton() == 0 && Mouse.getEventButtonState() && this.hitResult != null) {
+         if (button >= 0
+            && OriginEvents.fireMouseButton(button, down, Mouse.getEventX(), this.height - Mouse.getEventY() - 1)) {
+            continue;
+         }
+
+         if (OriginEvents.isInputCaptured()) {
+            continue;
+         }
+
+         if (button == 1 && down && this.hitResult != null) {
+            int x = this.hitResult.x;
+            int y = this.hitResult.y;
+            int z = this.hitResult.z;
+            BlockBreakEvent event = OriginEvents.fireBreak(new BlockBreakEvent(this.level, x, y, z, Tile.resolve(this.level, x, y, z)));
+            if (!event.isCancelled()) {
+               this.level.setTile(x, y, z, 0);
+            }
+         }
+
+         if (button == 0 && down && this.hitResult != null) {
             int x = this.hitResult.x;
             int y = this.hitResult.y;
             int z = this.hitResult.z;
@@ -227,11 +255,18 @@ public class RubyDung implements Runnable {
                x++;
             }
 
-            this.level.setTile(x, y, z, 1);
+            BlockPlaceEvent event = OriginEvents.firePlace(new BlockPlaceEvent(this.level, x, y, z));
+            if (!event.isCancelled()) {
+               this.level.setTile(x, y, z, event.tileId);
+            }
          }
       }
 
       while (Keyboard.next()) {
+         if (OriginEvents.fireKey(Keyboard.getEventKey(), Keyboard.getEventKeyState())) {
+            continue;
+         }
+
          if (Keyboard.getEventKey() == 28 && Keyboard.getEventKeyState()) {
             this.level.save();
          }
@@ -254,7 +289,45 @@ public class RubyDung implements Runnable {
       }
 
       GL11.glDisable(2912);
+      this.renderHud(a);
       Display.update();
+   }
+
+   /** 2D pass for mods: see {@link com.mojang.rubydung.event.HudRenderListener} for the GL state. */
+   private void renderHud(float a) {
+      GL11.glMatrixMode(GL11.GL_PROJECTION);
+      GL11.glPushMatrix();
+      GL11.glLoadIdentity();
+      GL11.glOrtho(0.0, this.width, this.height, 0.0, -100.0, 100.0);
+      GL11.glMatrixMode(GL11.GL_MODELVIEW);
+      GL11.glPushMatrix();
+      GL11.glLoadIdentity();
+      GL11.glDisable(GL11.GL_DEPTH_TEST);
+      GL11.glDisable(GL11.GL_CULL_FACE);
+      GL11.glDisable(GL11.GL_FOG);
+      GL11.glDisable(GL11.GL_TEXTURE_2D);
+      GL11.glEnable(GL11.GL_BLEND);
+      GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+      GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+
+      OriginEvents.fireHud(this.width, this.height, a);
+
+      GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+      GL11.glDisable(GL11.GL_BLEND);
+      GL11.glDisable(GL11.GL_TEXTURE_2D);
+      GL11.glEnable(GL11.GL_DEPTH_TEST);
+      GL11.glMatrixMode(GL11.GL_PROJECTION);
+      GL11.glPopMatrix();
+      GL11.glMatrixMode(GL11.GL_MODELVIEW);
+      GL11.glPopMatrix();
+   }
+
+   public int getWidth() {
+      return this.width;
+   }
+
+   public int getHeight() {
+      return this.height;
    }
 
    public static void checkError() {

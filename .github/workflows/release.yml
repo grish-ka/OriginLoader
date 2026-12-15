@@ -1,0 +1,139 @@
+name: Release
+
+# Tags v*      -> build, smoke-test, publish a GitHub release
+# Push to main -> build, smoke-test, replace the rolling "nightly" prerelease
+# Pull request -> build and smoke-test only; nothing is published
+on:
+  push:
+    branches: [ "main" ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ "main" ]
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582 # v4.0.0
+
+    - name: Install LWJGL 2 libraries and Linux natives
+      run: |
+          mkdir -p src/lib
+          curl -fL -o src/lib/lwjgl.jar https://repo1.maven.org/maven2/org/lwjgl/lwjgl/lwjgl/2.9.3/lwjgl-2.9.3.jar
+          curl -fL -o src/lib/lwjgl_util.jar https://repo1.maven.org/maven2/org/lwjgl/lwjgl/lwjgl_util/2.9.3/lwjgl_util-2.9.3.jar
+          bash src/lib/amd64libs.sh
+
+    - name: Read project version
+      id: version
+      run: |
+          version=$(./gradlew -q properties | sed -n 's/^version: //p')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Project version: $version"
+
+    - name: Check tag matches project version
+      if: startsWith(github.ref, 'refs/tags/')
+      run: |
+          if [ "${GITHUB_REF_NAME}" != "v${{ steps.version.outputs.version }}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match build.gradle version v${{ steps.version.outputs.version }}"
+            exit 1
+          fi
+
+    - name: Build loader and example mods
+      run: ./gradlew build
+
+    - name: Package portable and MDK zips
+      run: ./gradlew packageReleaseZip packageMDKZip
+
+    - name: Collect release files
+      run: |
+          mkdir -p release
+          cp build/distributions/*-Portable*.zip build/distributions/*-MDK*.zip release/
+          cp examples/itemAPI/build/libs/*.jar examples/helloMod/build/libs/*.jar release/
+          ls -l release
+
+    - name: Smoke test the portable zip
+      run: |
+          mkdir -p smoke
+          unzip -q release/*-Portable*.zip -d smoke
+          for f in .minecraft/versions/rd-132211.jar .minecraft/bin/natives/liblwjgl64.so .minecraft/bin/natives/lwjgl64.dll; do
+            test -f "smoke/$f" || { echo "::error::Portable zip is missing $f"; exit 1; }
+          done
+          ls smoke/.minecraft/mods/itemAPI-*.jar smoke/.minecraft/mods/helloMod-*.jar
+          java -Duser.home="$PWD/smoke" -cp smoke/.minecraft/versions/rd-132211.jar .github/scripts/SmokeLoad.java
+
+    - name: Check the MDK zip
+      run: |
+          unzip -l release/*-MDK*.zip | tee mdk.txt
+          for f in libs/OriginLoader.jar gradlew build.gradle; do
+            grep -q " $f\$" mdk.txt || { echo "::error::MDK zip is missing $f"; exit 1; }
+          done
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: release-files
+        path: release/
+        if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: release-files
+        path: release
+
+    - name: Publish tagged release
+      if: startsWith(github.ref, 'refs/tags/')
+      run: |
+          # Versions with a suffix (1.0.0-alpha.5) are prereleases
+          prerelease=""
+          case "${GITHUB_REF_NAME}" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "${GITHUB_REF_NAME}" release/* \
+            --title "OriginLoader ${GITHUB_REF_NAME}" \
+            --generate-notes --verify-tag $prerelease
+
+    - name: Publish nightly prerelease
+      if: github.ref == 'refs/heads/main'
+      run: |
+          gh release delete nightly --cleanup-tag --yes || true
+          gh release create nightly release/* \
+            --target "${GITHUB_SHA}" \
+            --prerelease \
+            --title "Nightly (${GITHUB_SHA::7})" \
+            --notes "Automatic build of main at ${GITHUB_SHA}. Replaced on every push to main; not a stable release."
+
+    - name: Verify the published release
+      run: |
+          tag="${GITHUB_REF_NAME}"
+          [ "${GITHUB_REF}" = "refs/heads/main" ] && tag=nightly
+          mkdir -p check
+          gh release download "$tag" --dir check
+          ls -l check
+          for f in release/*; do
+            cmp "$f" "check/$(basename "$f")" || { echo "::error::Published $(basename "$f") differs from the built file"; exit 1; }
+          done
+          echo "Release $tag has all $(ls release | wc -l) files, byte-identical to the build."

@@ -97,8 +97,15 @@ public class Level {
 
    public boolean isTile(int x, int y, int z) {
       return x >= 0 && y >= 0 && z >= 0 && x < this.width && y < this.depth && z < this.height
-         ? this.blocks[(y * this.height + z) * this.width + x] == 1
+         ? this.blocks[(y * this.height + z) * this.width + x] != 0
          : false;
+   }
+
+   /** The block id stored at a position (0 = air, see {@link Tile#tiles}); 0 outside the level. */
+   public int getTile(int x, int y, int z) {
+      return x >= 0 && y >= 0 && z >= 0 && x < this.width && y < this.depth && z < this.height
+         ? this.blocks[(y * this.height + z) * this.width + x] & 0xFF
+         : 0;
    }
 
    public boolean isSolidTile(int x, int y, int z) {

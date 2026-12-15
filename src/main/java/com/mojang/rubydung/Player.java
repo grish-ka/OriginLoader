@@ -3,6 +3,7 @@ package com.mojang.rubydung;
 import com.mojang.rubydung.level.Level;
 import com.mojang.rubydung.phys.AABB;
 import java.util.List;
+import com.mojang.rubydung.event.OriginEvents;
 import org.lwjgl.input.Keyboard;
 
 public class Player {
@@ -54,33 +55,38 @@ public class Player {
       }
    }
 
+   // Movement keys are ignored while a mod screen has captured input
+   private static boolean keyDown(int key) {
+      return !OriginEvents.isInputCaptured() && Keyboard.isKeyDown(key);
+   }
+
    public void tick() {
       this.xo = this.x;
       this.yo = this.y;
       this.zo = this.z;
       float xa = 0.0F;
       float ya = 0.0F;
-      if (Keyboard.isKeyDown(19)) {
+      if (keyDown(19)) {
          this.resetPos();
       }
 
-      if (Keyboard.isKeyDown(200) || Keyboard.isKeyDown(17)) {
+      if (keyDown(200) || keyDown(17)) {
          ya--;
       }
 
-      if (Keyboard.isKeyDown(208) || Keyboard.isKeyDown(31)) {
+      if (keyDown(208) || keyDown(31)) {
          ya++;
       }
 
-      if (Keyboard.isKeyDown(203) || Keyboard.isKeyDown(30)) {
+      if (keyDown(203) || keyDown(30)) {
          xa--;
       }
 
-      if (Keyboard.isKeyDown(205) || Keyboard.isKeyDown(32)) {
+      if (keyDown(205) || keyDown(32)) {
          xa++;
       }
 
-      if ((Keyboard.isKeyDown(57) || Keyboard.isKeyDown(219)) && this.onGround) {
+      if ((keyDown(57) || keyDown(219)) && this.onGround) {
          this.yd = 0.12F;
       }
 
