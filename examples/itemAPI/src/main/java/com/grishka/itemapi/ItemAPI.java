@@ -3,10 +3,12 @@ package com.grishka.itemapi;
 import com.grishka.itemapi.block.BlockDropRegistry;
 import com.grishka.itemapi.block.BlockIntegration;
 import com.grishka.itemapi.block.BlockItem;
+import com.grishka.itemapi.client.InventoryScreen;
 import com.grishka.itemapi.inventory.Inventory;
 import com.grishka.itemapi.item.Item;
 import com.grishka.itemapi.item.ItemRegistry;
 import com.grishka.itemapi.item.ItemStack;
+import com.mojang.rubydung.gui.Screens;
 import com.mojang.rubydung.level.Tile;
 import java.util.function.Function;
 
@@ -22,7 +24,7 @@ import java.util.function.Function;
  */
 public final class ItemAPI {
     public static final String MODID = "itemapi";
-    public static final String VERSION = "1.0.0";
+    public static final String VERSION = "1.0.1";
 
     /**
      * Creative mode (the default): placing doesn't use up items, breaking doesn't add drops, and the
@@ -61,5 +63,10 @@ public final class ItemAPI {
     /** The player's inventory. */
     public static Inventory getInventory() {
         return INVENTORY;
+    }
+
+    /** Opens the inventory screen, as E and I do in game. */
+    public static void openInventory() {
+        Screens.open(new InventoryScreen(INVENTORY));
     }
 }

@@ -1,10 +1,10 @@
 # itemAPI
 
-`itemapi` 1.0.0 is a library mod that adds items, item stacks, a 36-slot player inventory with a
+`itemapi` 1.0.1 is a library mod that adds items, item stacks, a 36-slot player inventory with a
 hotbar, an inventory screen, and block items for every tile. Other mods use it to add items and
 blocks without writing any inventory or UI code.
 
-Source: `examples/itemAPI/`. Built jar: `examples/itemAPI/build/libs/itemAPI-1.0.0.jar`. Drop it
+Source: `examples/itemAPI/`. Built jar: `examples/itemAPI/build/libs/itemAPI-1.0.1.jar`. Drop it
 into `.minecraft/mods/`.
 
 ## Playing with itemAPI
@@ -12,10 +12,13 @@ into `.minecraft/mods/`.
 - The hotbar sits at the bottom of the screen. **1–9** pick a slot; the **mouse wheel** cycles
   through them.
 - **Placing** places the block in the selected slot. With an empty slot you place nothing.
-- **E** or **I** opens the inventory: a 9x3 grid above your hotbar row.
+- **E** or **I** opens the inventory: a 9x3 grid above your hotbar row. **E**, **I** or **Esc**
+  closes it. The world keeps running behind it.
+  - Hover over a stack to see the item's name.
   - Left click picks up a stack, then places, merges or swaps it. You can also drag a stack
     onto another slot and let go.
   - Right click picks up half a stack, or places one item from the stack you hold.
+  - **1–9** still pick the hotbar slot while it is open.
   - Closing the screen puts any held stack back into the inventory.
 
 ### Creative mode
@@ -30,9 +33,11 @@ The game runs in **creative mode** (`ItemAPI.creative = true`, the default):
 - Placing never uses up the item.
 - Breaking a block doesn't add anything to your inventory.
 
-Setting `ItemAPI.creative = false` in a mod's `init()` switches to survival behaviour. You start
-empty, placing uses one item, and breaking adds the block's drop to your inventory (merged into
-matching stacks first, then into empty slots). No key or menu switches modes yet.
+The **Creative: On / Off** button above the inventory screen switches modes while you play. With
+creative off you get survival behaviour: placing uses one item, and breaking adds the block's drop
+to your inventory (merged into matching stacks first, then into empty slots). A mod can start the
+game in survival by setting `ItemAPI.creative = false` in its `init()`; the inventory then starts
+empty.
 
 ## Adding a block
 
@@ -89,7 +94,9 @@ Return `null` or an empty stack to drop nothing. Drops only reach the inventory 
 
 | Class | Purpose |
 | --- | --- |
-| `ItemAPI` | Facade: `registerItem`, `registerBlock`, `getItem`, `getBlockItem`, `setDrop`, `getInventory`, `creative` |
+| `ItemAPI` | Facade: `registerItem`, `registerBlock`, `getItem`, `getBlockItem`, `setDrop`, `getInventory`, `openInventory()`, `creative` |
+| `client.InventoryScreen` | The inventory as an engine [`Screen`](../reference/menus.md); open it with `ItemAPI.openInventory()` |
+| `client.Gui` | Item drawing for HUDs and screens: `drawStack`, `drawIcon`, `drawCube` |
 | `item.Item` | Item type: `id`, `getNumericId()`, `getName()`, `getMaxStackSize()` (default 64), icon (`setIcon(u, v)` / `setTexture(path, loader)`), callbacks |
 | `item.ItemStack` | Item and count: `isEmpty`, `split(n)`, `merge(other)` → leftover, `copy`, `grow`, `shrink` |
 | `item.ItemRegistry` | `ItemRegistry.get()`: `register`, `getItem(String)`, `getItem(int)`, `getItems()` |
@@ -100,7 +107,7 @@ Return `null` or an empty stack to drop nothing. Drops only reach the inventory 
 
 ## Depending on itemAPI
 
-Compile against `itemAPI-1.0.0.jar` (`compileOnly`) and install both jars. Mods share one class
+Compile against `itemAPI-1.0.1.jar` (`compileOnly`) and install both jars. Mods share one class
 loader, so it doesn't matter which jar loads first.
 
 ---

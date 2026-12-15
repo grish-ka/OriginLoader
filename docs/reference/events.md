@@ -45,9 +45,14 @@ While a [screen](menus.md) is open, it gets every key and mouse event; these lis
 OriginEvents.setInputCaptured(true);
 ```
 
-Use this while your mod shows a screen. The player stops moving and turning, and world clicks are
-ignored, but key and mouse listeners still get every event. Release the mouse yourself with
-`Mouse.setGrabbed(false)`, and grab it again when the screen closes.
+For a menu or other UI, prefer a [`Screen`](menus.md): it frees the mouse, stops the player and
+gets input for you, and `pausesGame()` decides whether the world keeps running. itemAPI's inventory
+is one.
+
+`setInputCaptured` is the lower-level tool for anything else that needs the player to hold still.
+The player stops moving and turning, and world clicks are ignored, but key and mouse listeners
+still get every event. Release the mouse yourself with `Mouse.setGrabbed(false)`, and grab it
+again afterwards.
 
 ## Block place
 

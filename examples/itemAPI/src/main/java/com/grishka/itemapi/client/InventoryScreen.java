@@ -5,67 +5,71 @@ import com.grishka.itemapi.inventory.Inventory;
 import com.grishka.itemapi.item.Item;
 import com.grishka.itemapi.item.ItemRegistry;
 import com.grishka.itemapi.item.ItemStack;
-import java.util.List;
 import com.mojang.rubydung.OriginLogger;
-import com.mojang.rubydung.event.OriginEvents;
-import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.Display;
+import com.mojang.rubydung.gui.Button;
+import com.mojang.rubydung.gui.Font;
+import com.mojang.rubydung.gui.Screen;
+import com.mojang.rubydung.gui.Screens;
+import java.util.List;
+import org.lwjgl.input.Keyboard;
 
 /**
- * The inventory screen: a 9x3 main grid above the hotbar row. While it is open the mouse is free
- * and the player doesn't move.
+ * The inventory screen, an engine {@link Screen}: a 9x3 main grid above the hotbar row. Open it with
+ * {@link ItemAPI#openInventory()} (E or I in game); E, I or Esc closes it. The world keeps running
+ * behind it, and the player stands still.
  *
  * <p>Left click picks up a stack, then places, merges or swaps it; you can also drag a stack onto
  * another slot and release. Right click picks up half a stack, or places one item from the held stack.
+ * Hovering a stack shows its name.
  *
  * <p>In creative mode a palette of every registered item sits above the inventory; the mouse
- * wheel scrolls it.
+ * wheel scrolls it. The button in the corner turns creative mode on and off.
  */
-public class InventoryScreen {
+public class InventoryScreen extends Screen {
     private static final int SLOT = HotbarHUD.SLOT;
     private static final int ICON = HotbarHUD.ICON;
     private static final int PAD = 12;
+    private static final int TITLE = 24; // room for the panel title above the slots
     private static final int GAP = 12;
     private static final int COLS = 9;
     private static final int ROWS = 3;
     private static final int PALETTE_ROWS = 3;
     private static final int PALETTE_GAP = 8;
 
+    private static final int PANEL = 0xF2C0C0C0, PANEL_EDGE = 0xFF404040, SLOT_BG = 0xFF737373;
+    private static final int PALETTE = 0xF28CA6D9, PALETTE_EDGE = 0xFF334066, PALETTE_SLOT = 0xFF667399;
+    private static final int HOVER = 0x59FFFFFF, DELETE_EDGE = 0xFFE63333;
+
     private final Inventory inventory;
-    private boolean open;
     private ItemStack cursor;
     private int dragFrom = -1;
     private int scroll; // first visible palette row
-
-    // Panel origin for the current frame / screen size
-    private int screenW;
-    private int screenH;
+    private Button creativeButton;
 
     public InventoryScreen(Inventory inventory) {
         this.inventory = inventory;
     }
 
-    public boolean isOpen() {
-        return this.open;
+    @Override
+    protected void init() {
+        int w = 200, h = 24; // wide enough for "Creative: Off" at scale 2
+        this.creativeButton = addButton(new Button((int) (panelX() + panelW() - w), (int) (top() - h - 6), w, h,
+            creativeLabel(), () -> {
+                ItemAPI.creative = !ItemAPI.creative;
+                this.scroll = 0;
+                init(); // the layout depends on whether the palette shows
+            }));
+        // init() runs again on a toggle: keep just the newest button
+        getButtons().removeIf(b -> b != this.creativeButton);
     }
 
-    public void toggle() {
-        if (this.open) close(); else open();
+    private static String creativeLabel() {
+        return "Creative: " + (ItemAPI.creative ? "On" : "Off");
     }
 
-    public void open() {
-        if (this.open) return;
-        this.open = true;
-        this.screenW = Display.getDisplayMode().getWidth();
-        this.screenH = Display.getDisplayMode().getHeight();
-        this.dragFrom = -1;
-        OriginEvents.setInputCaptured(true);
-        Mouse.setGrabbed(false);
-    }
-
-    public void close() {
-        if (!this.open) return;
-        this.open = false;
+    /** Puts a stack still held on the cursor back into the inventory. */
+    @Override
+    public void onClose() {
         this.dragFrom = -1;
         if (this.cursor != null) {
             int lost = this.inventory.add(this.cursor);
@@ -74,8 +78,20 @@ public class InventoryScreen {
             }
             this.cursor = null;
         }
-        OriginEvents.setInputCaptured(false);
-        Mouse.setGrabbed(true);
+    }
+
+    @Override
+    public boolean pausesGame() {
+        return false;
+    }
+
+    @Override
+    public void keyPressed(int key, char character) {
+        if (key == Keyboard.KEY_E || key == Keyboard.KEY_I || key == Keyboard.KEY_ESCAPE) {
+            Screens.close();
+        } else if (key >= Keyboard.KEY_1 && key <= Keyboard.KEY_9) {
+            this.inventory.setSelectedSlot(key - Keyboard.KEY_1);
+        }
     }
 
     // ---- layout ----
@@ -85,17 +101,17 @@ public class InventoryScreen {
     }
 
     private float panelH() {
-        return (ROWS + 1) * SLOT + GAP + 2 * PAD;
+        return TITLE + (ROWS + 1) * SLOT + GAP + 2 * PAD;
     }
 
     private float panelX() {
-        return (this.screenW - panelW()) / 2.0F;
+        return (this.width - panelW()) / 2.0F;
     }
 
     /** Top of everything drawn: the creative palette when shown, else the inventory panel. */
     private float top() {
         float total = panelH() + (showPalette() ? paletteH() + PALETTE_GAP : 0);
-        return (this.screenH - total) / 2.0F;
+        return (this.height - total) / 2.0F;
     }
 
     private float panelY() {
@@ -113,7 +129,7 @@ public class InventoryScreen {
     }
 
     private float paletteH() {
-        return PALETTE_ROWS * SLOT + 2 * PAD;
+        return TITLE + PALETTE_ROWS * SLOT + 2 * PAD;
     }
 
     private float paletteY() {
@@ -136,7 +152,7 @@ public class InventoryScreen {
     /** Index into {@link #paletteItems()} of the visible cell under (x, y), or -1. */
     private int paletteIndexAt(int x, int y) {
         if (!inPalette(x, y)) return -1;
-        float gx = x - panelX() - PAD, gy = y - paletteY() - PAD;
+        float gx = x - panelX() - PAD, gy = y - paletteY() - PAD - TITLE;
         if (gx < 0 || gy < 0 || gx >= COLS * SLOT || gy >= PALETTE_ROWS * SLOT) return -1;
         int index = ((int) (gy / SLOT) + this.scroll) * COLS + (int) (gx / SLOT);
         return index < paletteItems().size() ? index : -1;
@@ -148,7 +164,7 @@ public class InventoryScreen {
     }
 
     private float slotY(int slot) {
-        float top = panelY() + PAD;
+        float top = panelY() + PAD + TITLE;
         return slot < Inventory.HOTBAR_SIZE ? top + ROWS * SLOT + GAP : top + (slot / COLS - 1) * SLOT;
     }
 
@@ -162,33 +178,44 @@ public class InventoryScreen {
 
     // ---- input ----
 
-    /** Handles a mouse button while open. Always consumes the event. */
-    public boolean onButton(int button, boolean down, int x, int y) {
+    @Override
+    public void mouseClicked(int x, int y, int button) {
+        if (this.cursor == null && this.creativeButton.isHovered(x, y)) {
+            super.mouseClicked(x, y, button);
+            return;
+        }
         if (inPalette(x, y)) {
-            onPaletteButton(button, down, x, y);
-            return true;
+            onPaletteButton(button, true, x, y);
+            return;
         }
         int slot = slotAt(x, y);
         if (button == 0) {
-            if (down) {
-                if (slot < 0) return true;
-                if (this.cursor == null) {
-                    this.cursor = this.inventory.setStack(slot, null);
-                    this.dragFrom = this.cursor != null ? slot : -1;
-                } else {
-                    leftClickWithCursor(slot);
-                }
+            if (slot < 0) return;
+            if (this.cursor == null) {
+                this.cursor = this.inventory.setStack(slot, null);
+                this.dragFrom = this.cursor != null ? slot : -1;
             } else {
-                // Drag-and-drop: released over another slot than the one it was picked from
-                if (this.dragFrom >= 0 && slot >= 0 && slot != this.dragFrom && this.cursor != null) {
-                    leftClickWithCursor(slot);
-                }
-                this.dragFrom = -1;
+                leftClickWithCursor(slot);
             }
-        } else if (button == 1 && down && slot >= 0) {
+        } else if (button == 1 && slot >= 0) {
             rightClick(slot);
         }
-        return true;
+    }
+
+    @Override
+    public void mouseReleased(int x, int y, int button) {
+        if (inPalette(x, y)) {
+            onPaletteButton(button, false, x, y);
+            return;
+        }
+        if (button == 0) {
+            // Drag-and-drop: released over another slot than the one it was picked from
+            int slot = slotAt(x, y);
+            if (this.dragFrom >= 0 && slot >= 0 && slot != this.dragFrom && this.cursor != null) {
+                leftClickWithCursor(slot);
+            }
+            this.dragFrom = -1;
+        }
     }
 
     /**
@@ -216,12 +243,12 @@ public class InventoryScreen {
         }
     }
 
-    /** Mouse wheel while open: scrolls the creative palette. Always consumes the event. */
-    public boolean onWheel(int delta) {
+    /** Mouse wheel: scrolls the creative palette. */
+    @Override
+    public void mouseScrolled(int delta) {
         if (showPalette()) {
             this.scroll = Math.max(0, Math.min(maxScroll(), this.scroll + (delta > 0 ? -1 : 1)));
         }
-        return true;
     }
 
     private void leftClickWithCursor(int slot) {
@@ -256,61 +283,63 @@ public class InventoryScreen {
 
     // ---- rendering ----
 
-    public void render(int width, int height) {
-        this.screenW = width;
-        this.screenH = height;
-
-        Gui.fillRect(0, 0, width, height, 0.0F, 0.0F, 0.0F, 0.45F);
+    @Override
+    public void render(int mx, int my, float partialTick) {
+        com.mojang.rubydung.gui.Gui.fill(0, 0, this.width, this.height, 0x73000000);
         float px = panelX(), py = panelY();
-        Gui.fillRect(px, py, panelW(), panelH(), 0.75F, 0.75F, 0.75F, 0.95F);
-        Gui.border(px, py, panelW(), panelH(), 2, 0.25F, 0.25F, 0.25F, 1.0F);
+        com.mojang.rubydung.gui.Gui.fill(px, py, panelW(), panelH(), PANEL);
+        com.mojang.rubydung.gui.Gui.border(px, py, panelW(), panelH(), 2, PANEL_EDGE);
+        Font.draw("Inventory", px + PAD, py + PAD, 2, 0x404040);
 
-        int mx = Mouse.getX();
-        int my = height - Mouse.getY() - 1;
         int hovered = slotAt(mx, my);
         float pad = (SLOT - ICON) / 2.0F;
-
         for (int i = 0; i < Inventory.SIZE; i++) {
             float sx = slotX(i), sy = slotY(i);
-            Gui.fillRect(sx + 2, sy + 2, SLOT - 4, SLOT - 4, 0.45F, 0.45F, 0.45F, 1.0F);
-            if (i == hovered) {
-                Gui.fillRect(sx + 2, sy + 2, SLOT - 4, SLOT - 4, 1.0F, 1.0F, 1.0F, 0.35F);
-            }
+            com.mojang.rubydung.gui.Gui.fill(sx + 2, sy + 2, SLOT - 4, SLOT - 4, SLOT_BG);
+            if (i == hovered) com.mojang.rubydung.gui.Gui.fill(sx + 2, sy + 2, SLOT - 4, SLOT - 4, HOVER);
             Gui.drawStack(this.inventory.getStack(i), sx + pad, sy + pad, ICON);
         }
         int sel = this.inventory.getSelectedSlot();
-        Gui.border(slotX(sel), slotY(sel), SLOT, SLOT, 2, 1.0F, 1.0F, 1.0F, 1.0F);
+        com.mojang.rubydung.gui.Gui.border(slotX(sel), slotY(sel), SLOT, SLOT, 2, 0xFFFFFFFF);
 
-        if (showPalette()) renderPalette(mx, my, pad);
+        Item tooltip = null;
+        if (hovered >= 0 && this.inventory.getStack(hovered) != null) tooltip = this.inventory.getStack(hovered).getItem();
+        if (showPalette()) {
+            Item fromPalette = renderPalette(mx, my, pad);
+            if (fromPalette != null) tooltip = fromPalette;
+        }
+
+        for (Button b : this.buttons) b.render(mx, my);
 
         if (this.cursor != null) {
             Gui.drawStack(this.cursor, mx - ICON / 2.0F, my - ICON / 2.0F, ICON);
+        } else if (tooltip != null) {
+            renderTooltip(tooltip.getName(), mx, my);
         }
     }
 
-    private void renderPalette(int mx, int my, float pad) {
+    /** Draws the palette and returns the item under the mouse, if any. */
+    private Item renderPalette(int mx, int my, float pad) {
         List<Item> items = paletteItems();
         this.scroll = Math.min(this.scroll, maxScroll());
         float px = panelX(), py = paletteY(), pw = panelW(), ph = paletteH();
 
         // Tinted blue so it reads as "creative", not part of your inventory
-        Gui.fillRect(px, py, pw, ph, 0.55F, 0.65F, 0.85F, 0.95F);
-        Gui.border(px, py, pw, ph, 2, 0.2F, 0.25F, 0.4F, 1.0F);
+        com.mojang.rubydung.gui.Gui.fill(px, py, pw, ph, PALETTE);
+        com.mojang.rubydung.gui.Gui.border(px, py, pw, ph, 2, PALETTE_EDGE);
         // Holding a stack over the palette: red outline means "drop here to delete"
-        if (this.cursor != null && inPalette(mx, my)) {
-            Gui.border(px, py, pw, ph, 3, 0.9F, 0.2F, 0.2F, 1.0F);
-        }
+        boolean deleting = this.cursor != null && inPalette(mx, my);
+        if (deleting) com.mojang.rubydung.gui.Gui.border(px, py, pw, ph, 3, DELETE_EDGE);
+        Font.draw(deleting ? "Drop here to delete" : "All items", px + PAD, py + PAD, 2, deleting ? 0x801010 : 0x202840);
 
         int hovered = this.cursor == null ? paletteIndexAt(mx, my) : -1;
         for (int row = 0; row < PALETTE_ROWS; row++) {
             for (int col = 0; col < COLS; col++) {
-                float sx = px + PAD + col * SLOT, sy = py + PAD + row * SLOT;
-                Gui.fillRect(sx + 2, sy + 2, SLOT - 4, SLOT - 4, 0.4F, 0.45F, 0.6F, 1.0F);
+                float sx = px + PAD + col * SLOT, sy = py + PAD + TITLE + row * SLOT;
+                com.mojang.rubydung.gui.Gui.fill(sx + 2, sy + 2, SLOT - 4, SLOT - 4, PALETTE_SLOT);
                 int index = (row + this.scroll) * COLS + col;
                 if (index >= items.size()) continue;
-                if (index == hovered) {
-                    Gui.fillRect(sx + 2, sy + 2, SLOT - 4, SLOT - 4, 1.0F, 1.0F, 1.0F, 0.35F);
-                }
+                if (index == hovered) com.mojang.rubydung.gui.Gui.fill(sx + 2, sy + 2, SLOT - 4, SLOT - 4, HOVER);
                 Gui.drawStack(new ItemStack(items.get(index), 1), sx + pad, sy + pad, ICON);
             }
         }
@@ -318,11 +347,20 @@ public class InventoryScreen {
         // Scrollbar in the right padding, only when there is more than fits
         int max = maxScroll();
         if (max > 0) {
-            float trackX = px + pw - PAD + 3, trackY = py + PAD, trackH = PALETTE_ROWS * SLOT;
+            float trackX = px + pw - PAD + 3, trackY = py + PAD + TITLE, trackH = PALETTE_ROWS * SLOT;
             float thumbH = trackH * PALETTE_ROWS / (float) paletteRows();
             float thumbY = trackY + (trackH - thumbH) * this.scroll / max;
-            Gui.fillRect(trackX, trackY, 5, trackH, 0.2F, 0.25F, 0.4F, 0.6F);
-            Gui.fillRect(trackX, thumbY, 5, thumbH, 1.0F, 1.0F, 1.0F, 0.9F);
+            com.mojang.rubydung.gui.Gui.fill(trackX, trackY, 5, trackH, 0x99334066);
+            com.mojang.rubydung.gui.Gui.fill(trackX, thumbY, 5, thumbH, 0xE6FFFFFF);
         }
+        return hovered >= 0 ? items.get(hovered) : null;
+    }
+
+    private void renderTooltip(String text, int mx, int my) {
+        int w = Font.width(text, 2) + 12, h = Font.GLYPH_HEIGHT * 2 + 10;
+        float x = Math.min(mx + 14, this.width - w - 2), y = Math.max(2, my - h - 4);
+        com.mojang.rubydung.gui.Gui.fill(x, y, w, h, 0xF0100010);
+        com.mojang.rubydung.gui.Gui.border(x, y, w, h, 2, 0xFF5000A0);
+        Font.draw(text, x + 6, y + 5, 2, 0xFFFFFF);
     }
 }

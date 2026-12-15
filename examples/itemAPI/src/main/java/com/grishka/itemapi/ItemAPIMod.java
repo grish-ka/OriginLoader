@@ -4,7 +4,6 @@ import com.grishka.itemapi.block.BlockDropRegistry;
 import com.grishka.itemapi.block.BlockIntegration;
 import com.grishka.itemapi.block.BlockItem;
 import com.grishka.itemapi.client.HotbarHUD;
-import com.grishka.itemapi.client.InventoryScreen;
 import com.grishka.itemapi.inventory.Inventory;
 import com.grishka.itemapi.item.Item;
 import com.grishka.itemapi.item.ItemRegistry;
@@ -19,13 +18,11 @@ import org.lwjgl.input.Keyboard;
 /** itemAPI entry point: wires the inventory, hotbar and block items into the engine. */
 public class ItemAPIMod {
     private static HotbarHUD hotbar;
-    private static InventoryScreen screen;
 
     public static void init() {
         OriginLogger.LOGGER.info("[itemAPI] v" + ItemAPI.VERSION + " starting");
         Inventory inventory = ItemAPI.getInventory();
         hotbar = new HotbarHUD(inventory);
-        screen = new InventoryScreen(inventory);
 
         BlockIntegration.registerVanilla();
 
@@ -37,20 +34,18 @@ public class ItemAPIMod {
                 if (item instanceof BlockItem) inventory.add(new ItemStack(item, 1));
             }
         });
-        OriginEvents.registerHudRenderer((w, h, a) -> {
-            hotbar.render(w, h);
-            if (screen.isOpen()) screen.render(w, h);
-        });
+        // Drawn under any open screen too, so the inventory screen sits over the hotbar
+        OriginEvents.registerHudRenderer((w, h, a) -> hotbar.render(w, h));
         OriginEvents.registerKeyListener(ItemAPIMod::onKey);
+        // In game only: while a screen (like the inventory) is open, it gets the mouse instead
         OriginEvents.registerMouseListener(new MouseListener() {
             @Override
             public boolean onButton(int button, boolean down, int x, int y) {
-                return screen.isOpen() && screen.onButton(button, down, x, y);
+                return false;
             }
 
             @Override
             public boolean onWheel(int delta) {
-                if (screen.isOpen()) return screen.onWheel(delta);
                 // Wheel down (towards you) moves right, like later Minecraft versions
                 inventory.scroll(delta > 0 ? -1 : 1);
                 return true;
@@ -66,7 +61,7 @@ public class ItemAPIMod {
             return true;
         }
         if (key == Keyboard.KEY_E || key == Keyboard.KEY_I) {
-            if (down) screen.toggle();
+            if (down) ItemAPI.openInventory();
             return true;
         }
         return false;

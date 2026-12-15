@@ -15,28 +15,46 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-12-15
+
+The first stable release. Mods written against the 1.0 API keep working through 1.x.
+
 ### Added
 
 - Title screen (Play, Mods, Quit) over a slowly turning world, and a pause menu on Esc (Resume,
   Save Level, Mods, Quit to Title).
 - Mods screen listing every mod jar with name, version and description; failed mods show their error.
-- Screen API in `com.mojang.rubydung.gui`: `Screen`, `Screens`, `Button`, a built-in 5x7 `Font`, and
-  `Gui` drawing helpers.
+- Screen API in `com.mojang.rubydung.gui`: `Screen`, `Screens`, `Button`, `TextField`, a built-in 5x7
+  `Font`, and `Gui` drawing helpers. Key repeat is on while a screen is open.
 - `Menus.addTitleButton`, `addPauseButton` and `addBrandingLine` for mods, plus
   `OriginEvents.registerScreenOpen`.
 - `ModLoader.getMods()` / `ModInfo`, `OriginVersion.get()`, and `RubyDung.getInstance()` with
   `quit()`, `saveLevel()`, `getLevel()`, `getPlayer()`.
-- `originMultiplayer` example mod (`examples/originMultiplayer`, `originmp` 1.0.0): a dedicated
-  server (`java -jar originMultiplayer-1.0.0.jar`) and a client with a Multiplayer screen. It
-  shares the world and block edits, shows other players with name tags, and has chat (T) and a
-  player list (Tab). The jar ships in the portable zip and as a release file.
-- `run-server.bat` / `run-server.sh` in the portable zip and `./gradlew runServer` start the
-  multiplayer server.
 - `OriginEvents.registerTick` (every game tick, also while paused) and
   `OriginEvents.registerWorldRender` (draw in world coordinates).
 - `Level.getBlocks()`, `setBlocks(byte[])` and `setSavingEnabled(boolean)`; `Player.teleport(x, y, z)`.
-- `gui.TextField`, a one-line text box; key repeat is on while a screen is open.
-- The release job starts the dedicated server and runs a scripted-client protocol test against it.
+- `originMultiplayer` example mod (`examples/originMultiplayer`, `originmp` 1.0.0): a dedicated
+  server and a client with a Multiplayer screen. It shares the world and block edits, shows other
+  players with name tags, and has chat (T) and a player list (Tab). The jar ships in the portable
+  zip and as a release file.
+- `run-server.bat` / `run-server.sh` in the portable zip and `./gradlew runServer` start the
+  multiplayer server.
+- The release job starts the server from the portable zip, runs a scripted-client protocol test
+  against it, and checks that it saves on `stop`.
+
+### Changed
+
+- **itemAPI 1.0.1:** the inventory is now an engine `Screen` (`ItemAPI.openInventory()`). It adds
+  item-name tooltips, panel titles, and a **Creative: On / Off** button that switches modes in game.
+  E, I or Esc closes it, and the world keeps running behind it. Stack counts use the engine font.
+- Esc opens the pause menu instead of quitting the game.
+- The pause menu's Save button reads "Saving Off" and is disabled while a mod has turned saving off.
+- The loader jar manifest carries `Implementation-Version`.
+- The release smoke test also checks `ModLoader.getMods()`, Origin Multiplayer, and itemAPI 1.0.1.
+
+### Deprecated
+
+- itemAPI's `client.TinyFont`: use the engine's `gui.Font`.
 
 ### Fixed
 
@@ -44,15 +62,12 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
   (HTTP 429). They retry, fall back to Google's mirror of Maven Central, and check each file
   against a pinned SHA-256. `gradle.yml` also fails on an HTTP error now, rather than saving the
   error page.
-
-### Changed
-
-- Esc opens the pause menu instead of quitting the game.
-- The pause menu's Save button reads "Saving Off" and is disabled while a mod has turned saving off.
-- The loader jar manifest carries `Implementation-Version`.
-- The release smoke test also checks `ModLoader.getMods()`.
-- The portable zip leaves out `.minecraft/worlds`, `logs` and `config`. Locally built zips used to
-  pick up whatever `gradlew run` had saved there.
+- Locally built portable zips no longer pick up what `gradlew run` left in its play folder (your
+  world, logs, settings and extra mods). The zip takes its mods straight from the build.
+- Building an example mod with a new version replaces the old jar instead of keeping both, which
+  would load the mod twice.
+- `./gradlew runServer` runs a copy of the server jar, so builds work while the server is running
+  (Windows locks a running jar).
 
 ## [1.0.0-alpha.5] — 2026-12-15
 

@@ -2,13 +2,14 @@
 
 ## Supported Versions
 
-Currently and for a while version under alpha 4.0 are being supported as we are only on V1.5-Alpha
+Security fixes go into the latest 1.x release. Alphas and older builds are not supported:
+update to the newest release.
 
-
-| Version | Supported          |
-| ------- | ------------------ |
-| > 4.0   | :x:                |
-| < 4.0   | :white_check_mark: |
+| Version         | Supported          |
+| --------------- | ------------------ |
+| 1.0.x           | :white_check_mark: |
+| 1.0.0-alpha.*   | :x:                |
+| < 1.0           | :x:                |
 
 ## Reporting a Vulnerability
 
