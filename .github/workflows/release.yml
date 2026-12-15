@@ -36,8 +36,8 @@ jobs:
     - name: Install LWJGL 2 libraries and Linux natives
       run: |
           mkdir -p src/lib
-          curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o src/lib/lwjgl.jar https://repo1.maven.org/maven2/org/lwjgl/lwjgl/lwjgl/2.9.3/lwjgl-2.9.3.jar
-          curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o src/lib/lwjgl_util.jar https://repo1.maven.org/maven2/org/lwjgl/lwjgl/lwjgl_util/2.9.3/lwjgl_util-2.9.3.jar
+          bash .github/scripts/maven-fetch.sh org/lwjgl/lwjgl/lwjgl/2.9.3/lwjgl-2.9.3.jar 527d509f60132e5b2653c7fc0f8cf299d6f698f4a8013342bef47705dc57ed3f src/lib/lwjgl.jar
+          bash .github/scripts/maven-fetch.sh org/lwjgl/lwjgl/lwjgl_util/2.9.3/lwjgl_util-2.9.3.jar 6f4a261384e1688a3359420efce5275c8693b822a8c6eaa1e20d5cc126a51571 src/lib/lwjgl_util.jar
           bash src/lib/amd64libs.sh
 
     - name: Read project version
