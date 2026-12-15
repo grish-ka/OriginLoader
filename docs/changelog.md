@@ -19,7 +19,8 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 
 - `itemAPI` example mod (`examples/itemAPI`, `itemapi` 1.0.0): items, stacks, a 36-slot inventory
   with a hotbar HUD, an inventory screen, block items for every tile, and custom block drops.
-  Creative mode is the default (`ItemAPI.creative`).
+  Creative mode is the default (`ItemAPI.creative`), with a creative menu of every item in the
+  inventory screen.
 - `com.mojang.rubydung.event.OriginEvents`: HUD rendering, keyboard, mouse (buttons and wheel),
   block place/break and post-init hooks, plus `setInputCaptured` for mod screens.
 - Tile ids: `Tile.id`, `Tile.tiles`, `Tile.resolve`, `Tile.getTexU/getTexV`, and `Level.getTile`.

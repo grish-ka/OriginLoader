@@ -50,7 +50,7 @@ public class ItemAPIMod {
 
             @Override
             public boolean onWheel(int delta) {
-                if (screen.isOpen()) return true;
+                if (screen.isOpen()) return screen.onWheel(delta);
                 // Wheel down (towards you) moves right, like later Minecraft versions
                 inventory.scroll(delta > 0 ? -1 : 1);
                 return true;

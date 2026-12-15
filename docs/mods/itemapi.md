@@ -23,6 +23,10 @@ into `.minecraft/mods/`.
 The game runs in **creative mode** (`ItemAPI.creative = true`, the default):
 
 - Your inventory starts with one of every block item, including blocks from other mods.
+- The inventory screen shows a **creative menu** above your inventory: every registered item,
+  from itemAPI and from other mods. Left click an item to take a full stack, or right click to take
+  one. The mouse wheel scrolls the menu when it has more than three rows. To delete a stack, click
+  it onto the menu or drag it there. The menu gets a red outline while you hold a stack over it.
 - Placing never uses up the item.
 - Breaking a block doesn't add anything to your inventory.
 
