@@ -15,6 +15,24 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 
 ## [Unreleased]
 
+### Added
+
+- Title screen (Play, Mods, Quit) over a slowly turning world, and a pause menu on Esc (Resume,
+  Save Level, Mods, Quit to Title).
+- Mods screen listing every mod jar with name, version and description; failed mods show their error.
+- Screen API in `com.mojang.rubydung.gui`: `Screen`, `Screens`, `Button`, a built-in 5x7 `Font`, and
+  `Gui` drawing helpers.
+- `Menus.addTitleButton`, `addPauseButton` and `addBrandingLine` for mods, plus
+  `OriginEvents.registerScreenOpen`.
+- `ModLoader.getMods()` / `ModInfo`, `OriginVersion.get()`, and `RubyDung.getInstance()` with
+  `quit()`, `saveLevel()`, `getLevel()`, `getPlayer()`.
+
+### Changed
+
+- Esc opens the pause menu instead of quitting the game.
+- The loader jar manifest carries `Implementation-Version`.
+- The release smoke test also checks `ModLoader.getMods()`.
+
 ## [1.0.0-alpha.5] — 2026-12-15
 
 ### Added

@@ -37,6 +37,8 @@ OriginEvents.registerMouseListener(new MouseListener() {
 `button` is 0 (left), 1 (right) or 2 (middle). `x, y` are screen pixels from the top-left. Return
 `true` from `onButton` to stop the engine placing or breaking a block for that click.
 
+While a [screen](menus.md) is open, it gets every key and mouse event; these listeners don't.
+
 ## Capturing input
 
 ```java
@@ -68,6 +70,17 @@ OriginEvents.registerBlockBreak(event -> {
 
 Fired when the player breaks a block, before the level changes. `event.tile` is the tile as drawn
 (terrain is resolved through world generators).
+
+## Screen open
+
+```java
+OriginEvents.registerScreenOpen(screen -> {
+    if (screen instanceof TitleScreen) screen.addButton(new Button(10, 10, 120, 30, "Hi", () -> {}));
+});
+```
+
+Runs whenever a screen opens, after its `init()` has laid out its buttons. See
+[Menus and Screens](menus.md).
 
 ## Post-init
 

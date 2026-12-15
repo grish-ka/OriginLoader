@@ -16,6 +16,7 @@ public final class OriginEvents {
     private static final List<PostInitListener> POST_INIT = new CopyOnWriteArrayList<>();
     private static final List<BlockPlaceEvent.Listener> PLACE = new CopyOnWriteArrayList<>();
     private static final List<BlockBreakEvent.Listener> BREAK = new CopyOnWriteArrayList<>();
+    private static final List<ScreenOpenListener> SCREEN_OPEN = new CopyOnWriteArrayList<>();
 
     private static volatile boolean inputCaptured;
 
@@ -27,6 +28,7 @@ public final class OriginEvents {
     public static void registerPostInit(PostInitListener l) { POST_INIT.add(l); }
     public static void registerBlockPlace(BlockPlaceEvent.Listener l) { PLACE.add(l); }
     public static void registerBlockBreak(BlockBreakEvent.Listener l) { BREAK.add(l); }
+    public static void registerScreenOpen(ScreenOpenListener l) { SCREEN_OPEN.add(l); }
 
     /**
      * While true (for example while a mod's screen is open) the player doesn't move or turn and
@@ -82,6 +84,10 @@ public final class OriginEvents {
     public static BlockPlaceEvent firePlace(BlockPlaceEvent event) {
         each(PLACE, l -> l.onBlockPlace(event));
         return event;
+    }
+
+    public static void fireScreenOpen(com.mojang.rubydung.gui.Screen screen) {
+        each(SCREEN_OPEN, l -> l.onScreenOpen(screen));
     }
 
     public static BlockBreakEvent fireBreak(BlockBreakEvent event) {

@@ -1,3 +1,4 @@
+import com.mojang.rubydung.ModInfo;
 import com.mojang.rubydung.ModLoader;
 import com.mojang.rubydung.OriginDirectories;
 import com.mojang.rubydung.level.Tile;
@@ -24,6 +25,18 @@ public class SmokeLoad {
         }
         // grass + rock + helloMod's test block
         if (wrapped < 3) fail("expected at least 3 tiles with items, got " + wrapped + " (did helloMod load?)");
+
+        // The mod list behind the Mods screen
+        java.util.List<ModInfo> mods = ModLoader.getMods();
+        for (ModInfo m : mods) System.out.println("mod " + m.id + " | " + m.name + " | " + m.version + " | loaded=" + m.isLoaded());
+        if (mods.size() < 2) fail("expected at least 2 mods in ModLoader.getMods(), got " + mods.size());
+        for (ModInfo m : mods) {
+            if (!m.isLoaded()) fail("mod " + m.fileName + " failed to load: " + m.error);
+        }
+        ModInfo itemApi = mods.stream().filter(m -> m.id.equals("itemapi")).findFirst().orElse(null);
+        if (itemApi == null || !itemApi.name.equals("itemAPI") || !itemApi.version.equals("1.0.0")) {
+            fail("itemAPI's origin.json metadata was not picked up: " + itemApi);
+        }
 
         Object inv = Class.forName("com.grishka.itemapi.ItemAPI", true, cl).getMethod("getInventory").invoke(null);
         Object first = inv.getClass().getMethod("getStack", int.class).invoke(inv, 0);

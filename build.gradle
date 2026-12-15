@@ -29,7 +29,9 @@ dependencies {
 // Build the Fat JAR including all dependencies
 jar {
     manifest {
-        attributes 'Main-Class': 'com.mojang.rubydung.RubyDung'
+        attributes 'Main-Class': 'com.mojang.rubydung.RubyDung',
+                   'Implementation-Title': 'OriginLoader',
+                   'Implementation-Version': project.version
     }
     from {
         configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }

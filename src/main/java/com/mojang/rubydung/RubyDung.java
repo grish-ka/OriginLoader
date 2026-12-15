@@ -3,6 +3,10 @@ package com.mojang.rubydung;
 import com.mojang.rubydung.event.BlockBreakEvent;
 import com.mojang.rubydung.event.BlockPlaceEvent;
 import com.mojang.rubydung.event.OriginEvents;
+import com.mojang.rubydung.gui.PauseScreen;
+import com.mojang.rubydung.gui.Screen;
+import com.mojang.rubydung.gui.Screens;
+import com.mojang.rubydung.gui.TitleScreen;
 import com.mojang.rubydung.level.Chunk;
 import com.mojang.rubydung.level.Tile;
 import com.mojang.rubydung.level.Level;
@@ -35,6 +39,34 @@ public class RubyDung implements Runnable {
    private IntBuffer viewportBuffer = BufferUtils.createIntBuffer(16);
    private IntBuffer selectBuffer = BufferUtils.createIntBuffer(2000);
    private HitResult hitResult = null;
+   private static RubyDung instance;
+   private volatile boolean running = true;
+
+   public RubyDung() {
+      instance = this;
+   }
+
+   /** The running game. */
+   public static RubyDung getInstance() {
+      return instance;
+   }
+
+   /** Ends the game loop; the level is saved on the way out. */
+   public void quit() {
+      this.running = false;
+   }
+
+   public void saveLevel() {
+      this.level.save();
+   }
+
+   public Level getLevel() {
+      return this.level;
+   }
+
+   public Player getPlayer() {
+      return this.player;
+   }
 
    public void init() throws LWJGLException, IOException {
       int col = 920330;
@@ -71,6 +103,7 @@ public class RubyDung implements Runnable {
       this.levelRenderer = new LevelRenderer(this.level);
       this.player = new Player(this.level);
       Mouse.setGrabbed(true);
+      Screens.open(new TitleScreen());
    }
 
    public void destroy() {
@@ -93,7 +126,7 @@ public class RubyDung implements Runnable {
       int frames = 0;
 
       try {
-         while (!Keyboard.isKeyDown(1) && !Display.isCloseRequested()) {
+         while (this.running && !Display.isCloseRequested()) {
             this.timer.advanceTime();
 
             for (int i = 0; i < this.timer.ticks; i++) {
@@ -118,13 +151,26 @@ public class RubyDung implements Runnable {
    }
 
    public void tick() {
-      this.player.tick();
+      Screen screen = Screens.current();
+      if (screen != null) {
+         screen.tick();
+      }
+      if (screen == null || !screen.pausesGame()) {
+         this.player.tick();
+      }
    }
 
    private void moveCameraToPlayer(float a) {
       GL11.glTranslatef(0.0F, 0.0F, -0.3F);
-      GL11.glRotatef(this.player.xRot, 1.0F, 0.0F, 0.0F);
-      GL11.glRotatef(this.player.yRot, 0.0F, 1.0F, 0.0F);
+      Screen screen = Screens.current();
+      if (screen != null && screen.showsPanorama()) {
+         // Menu background: look down over the world and turn slowly (one turn every 2 minutes)
+         GL11.glRotatef(30.0F, 1.0F, 0.0F, 0.0F);
+         GL11.glRotatef(System.currentTimeMillis() % 120000L / 120000.0F * 360.0F, 0.0F, 1.0F, 0.0F);
+      } else {
+         GL11.glRotatef(this.player.xRot, 1.0F, 0.0F, 0.0F);
+         GL11.glRotatef(this.player.yRot, 0.0F, 1.0F, 0.0F);
+      }
       float x = this.player.xo + (this.player.x - this.player.xo) * a;
       float y = this.player.yo + (this.player.y - this.player.yo) * a;
       float z = this.player.zo + (this.player.z - this.player.zo) * a;
@@ -195,15 +241,39 @@ public class RubyDung implements Runnable {
    public void render(float a) {
       float xo = Mouse.getDX();
       float yo = Mouse.getDY();
-      if (!OriginEvents.isInputCaptured()) {
+      boolean inGame = !Screens.isOpen();
+      if (inGame && !OriginEvents.isInputCaptured()) {
          this.player.turn(xo, yo);
       }
-      this.pick(a);
+      if (inGame) {
+         this.pick(a);
+      } else {
+         this.hitResult = null;
+      }
 
       while (Mouse.next()) {
          int button = Mouse.getEventButton();
          boolean down = Mouse.getEventButtonState();
          int wheel = Mouse.getEventDWheel();
+
+         // An open screen gets every mouse event
+         Screen screen = Screens.current();
+         if (screen != null) {
+            int mx = Mouse.getEventX();
+            int my = this.height - Mouse.getEventY() - 1;
+            if (wheel != 0) {
+               screen.mouseScrolled(wheel);
+            }
+            if (button >= 0) {
+               if (down) {
+                  screen.mouseClicked(mx, my, button);
+               } else {
+                  screen.mouseReleased(mx, my, button);
+               }
+            }
+            continue;
+         }
+
          if (wheel != 0) {
             OriginEvents.fireMouseWheel(wheel);
          }
@@ -263,7 +333,27 @@ public class RubyDung implements Runnable {
       }
 
       while (Keyboard.next()) {
-         if (OriginEvents.fireKey(Keyboard.getEventKey(), Keyboard.getEventKeyState())) {
+         int key = Keyboard.getEventKey();
+         boolean down = Keyboard.getEventKeyState();
+
+         // An open screen gets every key event
+         Screen screen = Screens.current();
+         if (screen != null) {
+            if (down) {
+               screen.keyPressed(key, Keyboard.getEventCharacter());
+            }
+            continue;
+         }
+
+         if (OriginEvents.fireKey(key, down)) {
+            continue;
+         }
+
+         // Esc pauses, unless a mod's own screen (e.g. an inventory) has the input
+         if (key == Keyboard.KEY_ESCAPE && down) {
+            if (!OriginEvents.isInputCaptured()) {
+               Screens.open(new PauseScreen());
+            }
             continue;
          }
 
@@ -310,7 +400,18 @@ public class RubyDung implements Runnable {
       GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
       GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
-      OriginEvents.fireHud(this.width, this.height, a);
+      Screen screen = Screens.current();
+      if (screen == null || !screen.hidesHud()) {
+         OriginEvents.fireHud(this.width, this.height, a);
+      }
+      if (screen != null) {
+         // Same 2D state for the screen; reset what a HUD listener might have changed
+         GL11.glDisable(GL11.GL_TEXTURE_2D);
+         GL11.glEnable(GL11.GL_BLEND);
+         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+         screen.render(Mouse.getX(), this.height - Mouse.getY() - 1, a);
+      }
 
       GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
       GL11.glDisable(GL11.GL_BLEND);

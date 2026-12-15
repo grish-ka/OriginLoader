@@ -34,6 +34,13 @@ public class ModLoader {
         GENERATORS.add(gen);
     }
 
+    private static final List<ModInfo> MODS = new ArrayList<>();
+
+    /** Every mod jar found, in load order, including ones that failed to load. */
+    public static List<ModInfo> getMods() {
+        return java.util.Collections.unmodifiableList(MODS);
+    }
+
     /** The class loader shared by all mods, or null before {@link #loadMods()}. */
     public static ClassLoader getModClassLoader() {
         return modClassLoader;
@@ -55,11 +62,12 @@ public class ModLoader {
         modClassLoader = new URLClassLoader(urls.toArray(new URL[0]), ModLoader.class.getClassLoader());
 
         for (File file : files) {
+            String modClassName = null;
+            String modVersion = null;
+            String id = null, name = null, description = null;
+            String error = null;
             try {
                 OriginLogger.LOGGER.info("Loading mod: " + file.getName());
-
-                String modClassName = null;
-                String modVersion = null;
 
                 try (JarFile jarFile = new JarFile(file)) {
                     // 1. The manifest wins
@@ -78,6 +86,9 @@ public class ModLoader {
                         }
                         if (modClassName == null) modClassName = jsonString(text, "mainClass");
                         if (modVersion == null) modVersion = jsonString(text, "version");
+                        id = jsonString(text, "id");
+                        name = jsonString(text, "name");
+                        description = jsonString(text, "description");
                     }
                 }
 
@@ -85,18 +96,20 @@ public class ModLoader {
                 if (modClassName == null) {
                     modClassName = "OriginMod";
                 }
-                if (modVersion == null) {
-                    modVersion = "unknown version";
-                }
 
                 Class<?> modClass = Class.forName(modClassName, true, modClassLoader);
                 modClass.getDeclaredMethod("init").invoke(null);
 
-                OriginLogger.LOGGER.info("Successfully initialized mod: " + modClassName + " v" + modVersion);
+                OriginLogger.LOGGER.info("Successfully initialized mod: " + modClassName + " v" + (modVersion == null ? "unknown" : modVersion));
             } catch (Throwable e) {
                 Throwable cause = e.getCause() != null ? e.getCause() : e;
+                error = cause.toString();
                 OriginLogger.LOGGER.warning("Failed to load mod " + file.getName() + ": " + cause);
             }
+
+            if (id == null) id = file.getName().replaceFirst("\\.jar$", "");
+            MODS.add(new ModInfo(id, name == null ? id : name, modVersion == null ? "unknown" : modVersion,
+                description == null ? "" : description, modClassName, file.getName(), error));
         }
 
         // Every mod is initialized; let them finish cross-mod setup. The atlas is baked by the caller.
