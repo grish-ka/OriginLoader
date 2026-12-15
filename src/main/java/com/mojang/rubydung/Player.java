@@ -35,6 +35,10 @@ public class Player {
    }
 
    private void setPos(float x, float y, float z) {
+      // Also the previous position, so the camera never interpolates from (0, 0, 0) or across a teleport
+      this.xo = x;
+      this.yo = y;
+      this.zo = z;
       this.x = x;
       this.y = y;
       this.z = z;
@@ -55,9 +59,9 @@ public class Player {
       }
    }
 
-   // Movement keys are ignored while a mod screen has captured input
+   // Movement keys are ignored while a screen is open or a mod has captured input
    private static boolean keyDown(int key) {
-      return !OriginEvents.isInputCaptured() && Keyboard.isKeyDown(key);
+      return !OriginEvents.isInputCaptured() && !com.mojang.rubydung.gui.Screens.isOpen() && Keyboard.isKeyDown(key);
    }
 
    public void tick() {

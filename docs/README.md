@@ -9,6 +9,7 @@ events, and ships with example mods.
 - [Getting Started](getting-started.md): build, run, and write a first mod
 - [API Reference](reference/api.md): mod metadata, tiles, textures, world generators
 - [Engine Events](reference/events.md): HUD, keyboard, mouse, block place/break, post-init hooks
+- [Menus and Screens](reference/menus.md): title screen, pause menu, and the mod API for menus and custom screens
 - [itemAPI](mods/itemapi.md): the items, inventory and hotbar library mod
 - [Changelog](changelog.md): what changed, newest first
 
@@ -21,6 +22,8 @@ The loader is the rd-132211 client with a small mod layer on top:
 - **TextureRegistry** bakes 16x16 mod textures into the terrain atlas after all mods load.
 - **Tile** ids let the level store which block sits where; mods create tiles with `new Tile(u, v)`.
 - **OriginEvents** gives mods input, HUD and block hooks without patching the engine.
+- **Menus**: a title screen and pause menu that mods can add buttons to, plus a `Screen` API for
+  mods' own menus.
 
 Example mods live in `examples/`: `helloMod` (a custom block via world generation) and `itemAPI`
 (items, inventory and hotbar). The MDK template lives in `mdk/`.

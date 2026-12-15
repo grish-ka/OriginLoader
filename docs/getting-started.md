@@ -33,7 +33,9 @@
 | Right mouse | Break a block |
 | R | Respawn at a random position |
 | Enter | Save the level |
-| Esc | Quit |
+| Esc | Pause menu (Resume, Save Level, Mods, Quit to Title) |
+
+The game opens on the title screen: **Play** starts, **Quit** exits. Esc no longer quits.
 
 With [itemAPI](mods/itemapi.md) installed: **1–9** and the **mouse wheel** pick a hotbar slot, and
 **E** or **I** opens the inventory.

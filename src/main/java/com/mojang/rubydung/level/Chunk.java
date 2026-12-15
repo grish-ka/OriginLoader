@@ -18,6 +18,8 @@ public class Chunk {
    public static int texture = com.mojang.rubydung.ModLoader.terrainTextureId;
    private static Tesselator t = new Tesselator();
    public static int rebuiltThisFrame = 0;
+   /** Chunk layers rebuilt per frame at most (each chunk has 2). The engine raises it behind menus. */
+   public static int maxRebuildsPerFrame = 2;
    public static int updates = 0;
 
    public Chunk(Level level, int x0, int y0, int z0, int x1, int y1, int z1) {
@@ -33,7 +35,7 @@ public class Chunk {
    }
 
    private void rebuild(int layer) {
-      if (rebuiltThisFrame != 2) {
+      if (rebuiltThisFrame < maxRebuildsPerFrame) {
          this.dirty = false;
          updates++;
          rebuiltThisFrame++;
