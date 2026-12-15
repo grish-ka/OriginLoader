@@ -15,6 +15,8 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 
 ## [Unreleased]
 
+## [1.0.0-alpha.5] — 2026-12-15
+
 ### Added
 
 - `itemAPI` example mod (`examples/itemAPI`, `itemapi` 1.0.0): items, stacks, a 36-slot inventory
@@ -38,6 +40,7 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
   use each other's classes. Jars load in filename order.
 - `Level.isTile` treats any non-zero block id as solid (it used to check only `1`).
 - `BuildExamples` also builds `examples/itemAPI`.
+- The helloMod jar is versioned `1.0.0`, matching its mod version (was `1.0-SNAPSHOT`).
 
 ### Fixed
 
