@@ -11,6 +11,25 @@ One jar does both jobs:
 
 ## Running a server
 
+From the **portable zip**, run the script next to `run.bat` / `run.sh`:
+
+```
+run-server.bat                (Windows)
+./run-server.sh               (Linux, macOS)
+```
+
+It starts the server from `.minecraft/mods/originMultiplayer-*.jar`, with the world in the `server`
+folder (`server/world.dat`). Options go after the script name, e.g. `run-server.bat --port 25571`.
+
+From a **source checkout**, build and run it with Gradle; the world goes in `build/server`:
+
+```
+./gradlew runServer
+./gradlew runServer --args="--port 25571 --max-players 4"
+```
+
+Or run the jar **anywhere**, with any world file:
+
 ```
 java -jar originMultiplayer-1.0.0.jar [--port 25570] [--world world.dat] [--max-players 8]
 ```

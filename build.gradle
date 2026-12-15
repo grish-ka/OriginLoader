@@ -114,9 +114,12 @@ tasks.register('packageReleaseZip', Zip) {
     // 3. Include launch scripts at root
     into("") {
         from("dist-scripts") {
-            include "run.bat", "run.sh", "README.txt"
+            include "run.bat", "run.sh", "run-server.bat", "run-server.sh", "README.txt"
         }
     }
+
+    // build/dist/.minecraft is also where `gradlew run` plays: leave its saves, logs and settings out
+    exclude ".minecraft/worlds/**", ".minecraft/logs/**", ".minecraft/config/**"
 }
 tasks.register('packageMDKZip', Zip) {
     group = 'distribution'
@@ -167,4 +170,18 @@ run {
         "--add-opens=java.base/java.nio=ALL-UNNAMED",
         "--add-opens=java.desktop/sun.awt=ALL-UNNAMED"
     ]
+}
+// Runs the Origin Multiplayer dedicated server from the freshly built mod jar.
+// World: build/server/world.dat. Type "stop" to save and quit.
+// Options: ./gradlew runServer --args="--port 25570 --max-players 8"
+tasks.register('runServer', JavaExec) {
+    group = 'application'
+    description = 'Runs the Origin Multiplayer dedicated server.'
+    dependsOn 'BuildExamples'
+
+    classpath = fileTree('examples/originMultiplayer/build/libs') { include 'originMultiplayer-*.jar' }
+    mainClass = 'com.grishka.originmp.server.OriginServer'
+    workingDir = file("$buildDir/server")
+    standardInput = System.in
+    doFirst { workingDir.mkdirs() }
 }

@@ -30,6 +30,8 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
   server (`java -jar originMultiplayer-1.0.0.jar`) and a client with a Multiplayer screen. It
   shares the world and block edits, shows other players with name tags, and has chat (T) and a
   player list (Tab). The jar ships in the portable zip and as a release file.
+- `run-server.bat` / `run-server.sh` in the portable zip and `./gradlew runServer` start the
+  multiplayer server.
 - `OriginEvents.registerTick` (every game tick, also while paused) and
   `OriginEvents.registerWorldRender` (draw in world coordinates).
 - `Level.getBlocks()`, `setBlocks(byte[])` and `setSavingEnabled(boolean)`; `Player.teleport(x, y, z)`.
@@ -42,6 +44,8 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 - The pause menu's Save button reads "Saving Off" and is disabled while a mod has turned saving off.
 - The loader jar manifest carries `Implementation-Version`.
 - The release smoke test also checks `ModLoader.getMods()`.
+- The portable zip leaves out `.minecraft/worlds`, `logs` and `config`. Locally built zips used to
+  pick up whatever `gradlew run` had saved there.
 
 ## [1.0.0-alpha.5] — 2026-12-15
 
