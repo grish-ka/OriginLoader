@@ -1,0 +1,40 @@
+# Changelog
+
+All notable changes to OriginLoader are recorded here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
+project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html):
+`MAJOR.MINOR.PATCH`, where
+
+- **MAJOR**: incompatible changes; existing usage breaks
+- **MINOR**: new functionality, added backwards-compatibly
+- **PATCH**: backwards-compatible bug fixes
+
+Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed**, or
+**Security**. Newest release first.
+
+## [Unreleased]
+
+### Added
+
+- `itemAPI` example mod (`examples/itemAPI`, `itemapi` 1.0.0): items, stacks, a 36-slot inventory
+  with a hotbar HUD, an inventory screen, block items for every tile, and custom block drops.
+  Creative mode is the default (`ItemAPI.creative`).
+- `com.mojang.rubydung.event.OriginEvents`: HUD rendering, keyboard, mouse (buttons and wheel),
+  block place/break and post-init hooks, plus `setInputCaptured` for mod screens.
+- Tile ids: `Tile.id`, `Tile.tiles`, `Tile.resolve`, `Tile.getTexU/getTexV`, and `Level.getTile`.
+  Placed blocks can now be a specific tile.
+- `ModLoader` reads `origin.json` (`mainClass`, `version`) when the manifest has no
+  `Origin-Mod-Class`.
+- Documentation in `docs/`.
+
+### Changed
+
+- All mod jars load into one shared class loader (`ModLoader.getModClassLoader()`), so mods can
+  use each other's classes. Jars load in filename order.
+- `Level.isTile` treats any non-zero block id as solid (it used to check only `1`).
+- `BuildExamples` also builds `examples/itemAPI`.
+
+### Fixed
+
+- The terrain atlas is no longer re-baked once per mod jar during loading.

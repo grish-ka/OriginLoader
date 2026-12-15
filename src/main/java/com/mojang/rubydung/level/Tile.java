@@ -1,16 +1,59 @@
 package com.mojang.rubydung.level;
 
+import com.mojang.rubydung.ModLoader;
+
 public class Tile {
+   /** Every tile by id. Id 0 is air, id 1 is the terrain sentinel (see {@link #resolve}). */
+   public static final Tile[] tiles = new Tile[256];
+   /** Block id 1: "whatever the engine draws here" (height-based grass/rock plus world generators). */
+   public static final int TERRAIN_ID = 1;
+   private static int nextId = 2;
+
    public static Tile grass = new Tile(0, 0);
    public static Tile rock = new Tile(1, 0);
-   
+
+   /** This tile's block id, as stored in {@link Level}. Assigned automatically from 2 upward. */
+   public final int id;
    private int texU;
    private int texV;
 
    // Changed to public so mods can create new block types
    public Tile(int u, int v) {
+      if (nextId >= tiles.length) {
+         throw new IllegalStateException("Out of tile ids (max " + (tiles.length - 1) + ")");
+      }
+      this.id = nextId++;
+      tiles[this.id] = this;
       this.texU = u;
       this.texV = v;
+   }
+
+   public int getTexU() {
+      return this.texU;
+   }
+
+   public int getTexV() {
+      return this.texV;
+   }
+
+   /**
+    * The tile actually drawn at a position: for the terrain sentinel this is the height-based
+    * grass/rock choice passed through every registered world generator; otherwise the stored tile.
+    * Returns null for air.
+    */
+   public static Tile resolve(Level level, int x, int y, int z) {
+      int id = level.getTile(x, y, z);
+      if (id == 0) {
+         return null;
+      }
+      if (id != TERRAIN_ID && tiles[id] != null) {
+         return tiles[id];
+      }
+      Tile tile = (y == level.depth * 2 / 3) ? grass : rock;
+      for (IWorldGenerator gen : ModLoader.GENERATORS) {
+         tile = gen.getTile(y, level.depth, tile);
+      }
+      return tile;
    }
 
    public void render(Tesselator t, Level level, int layer, int x, int y, int z) {

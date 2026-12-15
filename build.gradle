@@ -46,15 +46,17 @@ tasks.register('BuildExamples') {
         def isWindows = System.getProperty('os.name').toLowerCase().contains('windows')
         def gradlew = isWindows ? "${rootDir}/gradlew.bat" : "${rootDir}/gradlew"
 
-        exec {
-            workingDir 'examples/helloMod'
-            commandLine gradlew, 'clean', 'build'
-        }
+        ['examples/helloMod', 'examples/itemAPI'].each { modDir ->
+            exec {
+                workingDir modDir
+                commandLine gradlew, 'clean', 'build'
+            }
 
-        copy {
-            from 'examples/helloMod/build/libs'
-            include '*.jar'
-            into 'src/main/resources/mods'
+            copy {
+                from "${modDir}/build/libs"
+                include '*.jar'
+                into 'src/main/resources/mods'
+            }
         }
 
         println "Example mods have been built and copied to src/main/resources/mods"

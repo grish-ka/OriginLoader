@@ -46,15 +46,9 @@ public class Chunk {
          for (int x = this.x0; x < this.x1; x++) {
             for (int y = this.y0; y < this.y1; y++) {
                for (int z = this.z0; z < this.z1; z++) {
-                  if (this.level.isTile(x, y, z)) {
-                     // 1. Start with the engine's default logic
-                     Tile tile = (y == this.level.depth * 2 / 3) ? Tile.grass : Tile.rock;
-
-                     // 2. Let every mod modify the tile in order
-                     for (com.mojang.rubydung.level.IWorldGenerator gen : com.mojang.rubydung.ModLoader.GENERATORS) {
-                        tile = gen.getTile(y, this.level.depth, tile);
-                     }
-
+                  // Terrain blocks resolve by height + world generators; placed blocks by their id
+                  Tile tile = Tile.resolve(this.level, x, y, z);
+                  if (tile != null) {
                      tiles++;
                      tile.render(t, this.level, layer, x, y, z);
                   }
