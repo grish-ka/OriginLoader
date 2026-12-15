@@ -5,7 +5,7 @@ import com.mojang.rubydung.level.Tile;
 
 /**
  * Release smoke test: loads the mods from an unpacked portable zip (user.home must point at the
- * folder holding .minecraft) without opening a window, and fails if itemAPI or helloMod didn't load.
+ * folder holding .minecraft) without opening a window, and fails if itemAPI, helloMod or Origin Multiplayer didn't load.
  * Run: java -Duser.home=<dir> -cp <dir>/.minecraft/versions/rd-132211.jar SmokeLoad.java
  */
 public class SmokeLoad {
@@ -29,7 +29,7 @@ public class SmokeLoad {
         // The mod list behind the Mods screen
         java.util.List<ModInfo> mods = ModLoader.getMods();
         for (ModInfo m : mods) System.out.println("mod " + m.id + " | " + m.name + " | " + m.version + " | loaded=" + m.isLoaded());
-        if (mods.size() < 2) fail("expected at least 2 mods in ModLoader.getMods(), got " + mods.size());
+        if (mods.size() < 3) fail("expected at least 3 mods in ModLoader.getMods(), got " + mods.size());
         for (ModInfo m : mods) {
             if (!m.isLoaded()) fail("mod " + m.fileName + " failed to load: " + m.error);
         }
@@ -37,6 +37,7 @@ public class SmokeLoad {
         if (itemApi == null || !itemApi.name.equals("itemAPI") || !itemApi.version.equals("1.0.0")) {
             fail("itemAPI's origin.json metadata was not picked up: " + itemApi);
         }
+        if (mods.stream().noneMatch(m -> m.id.equals("originmp") && m.isLoaded())) fail("Origin Multiplayer did not load");
 
         Object inv = Class.forName("com.grishka.itemapi.ItemAPI", true, cl).getMethod("getInventory").invoke(null);
         Object first = inv.getClass().getMethod("getStack", int.class).invoke(inv, 0);

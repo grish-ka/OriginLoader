@@ -48,7 +48,7 @@ tasks.register('BuildExamples') {
         def isWindows = System.getProperty('os.name').toLowerCase().contains('windows')
         def gradlew = isWindows ? "${rootDir}/gradlew.bat" : "${rootDir}/gradlew"
 
-        ['examples/helloMod', 'examples/itemAPI'].each { modDir ->
+        ['examples/helloMod', 'examples/itemAPI', 'examples/originMultiplayer'].each { modDir ->
             exec {
                 workingDir modDir
                 commandLine gradlew, 'clean', 'build'

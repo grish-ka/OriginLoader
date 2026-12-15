@@ -17,6 +17,8 @@ public final class OriginEvents {
     private static final List<BlockPlaceEvent.Listener> PLACE = new CopyOnWriteArrayList<>();
     private static final List<BlockBreakEvent.Listener> BREAK = new CopyOnWriteArrayList<>();
     private static final List<ScreenOpenListener> SCREEN_OPEN = new CopyOnWriteArrayList<>();
+    private static final List<TickListener> TICK = new CopyOnWriteArrayList<>();
+    private static final List<WorldRenderListener> WORLD_RENDER = new CopyOnWriteArrayList<>();
 
     private static volatile boolean inputCaptured;
 
@@ -29,6 +31,8 @@ public final class OriginEvents {
     public static void registerBlockPlace(BlockPlaceEvent.Listener l) { PLACE.add(l); }
     public static void registerBlockBreak(BlockBreakEvent.Listener l) { BREAK.add(l); }
     public static void registerScreenOpen(ScreenOpenListener l) { SCREEN_OPEN.add(l); }
+    public static void registerTick(TickListener l) { TICK.add(l); }
+    public static void registerWorldRender(WorldRenderListener l) { WORLD_RENDER.add(l); }
 
     /**
      * While true (for example while a mod's screen is open) the player doesn't move or turn and
@@ -75,6 +79,14 @@ public final class OriginEvents {
             }
         }
         return false;
+    }
+
+    public static void fireTick() {
+        each(TICK, TickListener::tick);
+    }
+
+    public static void fireWorldRender(float partialTick) {
+        each(WORLD_RENDER, l -> l.renderWorld(partialTick));
     }
 
     public static void firePostInit() {

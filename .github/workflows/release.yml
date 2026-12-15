@@ -65,7 +65,7 @@ jobs:
       run: |
           mkdir -p release
           cp build/distributions/*-Portable*.zip build/distributions/*-MDK*.zip release/
-          cp examples/itemAPI/build/libs/*.jar examples/helloMod/build/libs/*.jar release/
+          cp examples/itemAPI/build/libs/*.jar examples/helloMod/build/libs/*.jar examples/originMultiplayer/build/libs/*.jar release/
           ls -l release
 
     - name: Smoke test the portable zip
@@ -75,8 +75,22 @@ jobs:
           for f in .minecraft/versions/rd-132211.jar .minecraft/bin/natives/liblwjgl64.so .minecraft/bin/natives/lwjgl64.dll; do
             test -f "smoke/$f" || { echo "::error::Portable zip is missing $f"; exit 1; }
           done
-          ls smoke/.minecraft/mods/itemAPI-*.jar smoke/.minecraft/mods/helloMod-*.jar
+          ls smoke/.minecraft/mods/itemAPI-*.jar smoke/.minecraft/mods/helloMod-*.jar smoke/.minecraft/mods/originMultiplayer-*.jar
           java -Duser.home="$PWD/smoke" -cp smoke/.minecraft/versions/rd-132211.jar .github/scripts/SmokeLoad.java
+
+    - name: Test the multiplayer server
+      run: |
+          jar=$(ls release/originMultiplayer-*.jar)
+          mkdir -p mptest
+          # The release jar is the dedicated server; start it and drive it with scripted clients
+          java -jar "$jar" --port 25599 --world mptest/world.dat < /dev/null > mptest/server.log 2>&1 &
+          server=$!
+          for i in $(seq 1 30); do grep -q "listening on port" mptest/server.log && break; sleep 1; done
+          status=0
+          java -cp "$jar" .github/scripts/MultiplayerProtocolTest.java 25599 || status=$?
+          kill $server || true
+          echo "--- server log"; cat mptest/server.log
+          exit $status
 
     - name: Check the MDK zip
       run: |

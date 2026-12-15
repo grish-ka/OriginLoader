@@ -54,7 +54,44 @@ public class Level {
       }
    }
 
+   private boolean savingEnabled = true;
+
+   /**
+    * Turns saving to level.dat on or off. Mods that show a world that isn't the player's own (for
+    * example one downloaded from a server) turn it off so it never overwrites the local level.
+    */
+   public void setSavingEnabled(boolean enabled) {
+      this.savingEnabled = enabled;
+   }
+
+   public boolean isSavingEnabled() {
+      return this.savingEnabled;
+   }
+
+   /** A copy of every block id, indexed {@code (y * height + z) * width + x}. */
+   public byte[] getBlocks() {
+      return this.blocks.clone();
+   }
+
+   /**
+    * Replaces every block at once (same layout as {@link #getBlocks()}), recalculates light and
+    * tells listeners that everything changed. Doesn't fire per-tile changes.
+    */
+   public void setBlocks(byte[] newBlocks) {
+      if (newBlocks.length != this.blocks.length) {
+         throw new IllegalArgumentException("Expected " + this.blocks.length + " blocks, got " + newBlocks.length);
+      }
+      System.arraycopy(newBlocks, 0, this.blocks, 0, newBlocks.length);
+      this.calcLightDepths(0, 0, this.width, this.height);
+      for (int i = 0; i < this.levelListeners.size(); i++) {
+         this.levelListeners.get(i).allChanged();
+      }
+   }
+
    public void save() {
+      if (!this.savingEnabled) {
+         return;
+      }
       try {
          DataOutputStream dos = new DataOutputStream(new GZIPOutputStream(new FileOutputStream(new File(OriginDirectories.WORLDS_DIR, "level.dat"))));
          dos.write(this.blocks);

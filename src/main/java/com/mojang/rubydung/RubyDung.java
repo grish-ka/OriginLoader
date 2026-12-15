@@ -158,6 +158,7 @@ public class RubyDung implements Runnable {
       if (screen == null || !screen.pausesGame()) {
          this.player.tick();
       }
+      OriginEvents.fireTick();
    }
 
    private void moveCameraToPlayer(float a) {
@@ -380,6 +381,17 @@ public class RubyDung implements Runnable {
       GL11.glEnable(2912);
       this.levelRenderer.render(this.player, 1);
       GL11.glDisable(3553);
+
+      // Mods draw into the world (e.g. other players): world coordinates, depth test on
+      GL11.glDisable(2912);
+      GL11.glDisable(2884);
+      OriginEvents.fireWorldRender(a);
+      GL11.glDisable(GL11.GL_TEXTURE_2D);
+      GL11.glDisable(GL11.GL_BLEND);
+      GL11.glEnable(2929);
+      GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+      GL11.glEnable(2884); // back to the vanilla state for the block highlight below
+      GL11.glEnable(2912);
       if (this.hitResult != null) {
          this.levelRenderer.renderHit(this.hitResult);
       }

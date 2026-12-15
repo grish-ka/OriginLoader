@@ -8,9 +8,10 @@ events, and ships with example mods.
 
 - [Getting Started](getting-started.md): build, run, and write a first mod
 - [API Reference](reference/api.md): mod metadata, tiles, textures, world generators
-- [Engine Events](reference/events.md): HUD, keyboard, mouse, block place/break, post-init hooks
+- [Engine Events](reference/events.md): HUD, keyboard, mouse, block place/break, tick, world render, post-init hooks
 - [Menus and Screens](reference/menus.md): title screen, pause menu, and the mod API for menus and custom screens
 - [itemAPI](mods/itemapi.md): the items, inventory and hotbar library mod
+- [Origin Multiplayer](mods/originmultiplayer.md): the dedicated server and multiplayer client mod
 - [Changelog](changelog.md): what changed, newest first
 
 ## Overview
@@ -25,5 +26,6 @@ The loader is the rd-132211 client with a small mod layer on top:
 - **Menus**: a title screen and pause menu that mods can add buttons to, plus a `Screen` API for
   mods' own menus.
 
-Example mods live in `examples/`: `helloMod` (a custom block via world generation) and `itemAPI`
-(items, inventory and hotbar). The MDK template lives in `mdk/`.
+Example mods live in `examples/`: `helloMod` (a custom block via world generation), `itemAPI`
+(items, inventory and hotbar) and `originMultiplayer` (a dedicated server plus multiplayer client).
+The MDK template lives in `mdk/`.

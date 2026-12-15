@@ -26,10 +26,20 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
   `OriginEvents.registerScreenOpen`.
 - `ModLoader.getMods()` / `ModInfo`, `OriginVersion.get()`, and `RubyDung.getInstance()` with
   `quit()`, `saveLevel()`, `getLevel()`, `getPlayer()`.
+- `originMultiplayer` example mod (`examples/originMultiplayer`, `originmp` 1.0.0): a dedicated
+  server (`java -jar originMultiplayer-1.0.0.jar`) and a client with a Multiplayer screen. It
+  shares the world and block edits, shows other players with name tags, and has chat (T) and a
+  player list (Tab). The jar ships in the portable zip and as a release file.
+- `OriginEvents.registerTick` (every game tick, also while paused) and
+  `OriginEvents.registerWorldRender` (draw in world coordinates).
+- `Level.getBlocks()`, `setBlocks(byte[])` and `setSavingEnabled(boolean)`; `Player.teleport(x, y, z)`.
+- `gui.TextField`, a one-line text box; key repeat is on while a screen is open.
+- The release job starts the dedicated server and runs a scripted-client protocol test against it.
 
 ### Changed
 
 - Esc opens the pause menu instead of quitting the game.
+- The pause menu's Save button reads "Saving Off" and is disabled while a mod has turned saving off.
 - The loader jar manifest carries `Implementation-Version`.
 - The release smoke test also checks `ModLoader.getMods()`.
 
