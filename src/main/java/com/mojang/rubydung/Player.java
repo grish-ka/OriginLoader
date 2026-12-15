@@ -35,6 +35,10 @@ public class Player {
    }
 
    private void setPos(float x, float y, float z) {
+      // Also the previous position, so the camera never interpolates from (0, 0, 0) or across a teleport
+      this.xo = x;
+      this.yo = y;
+      this.zo = z;
       this.x = x;
       this.y = y;
       this.z = z;

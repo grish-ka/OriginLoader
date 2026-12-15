@@ -164,13 +164,15 @@ public class RubyDung implements Runnable {
       GL11.glTranslatef(0.0F, 0.0F, -0.3F);
       Screen screen = Screens.current();
       if (screen != null && screen.showsPanorama()) {
-         // Menu background: look down over the world and turn slowly (one turn every 2 minutes)
-         GL11.glRotatef(30.0F, 1.0F, 0.0F, 0.0F);
+         // Menu background: a fixed spot above the middle of the world, looking down and turning
+         // slowly (one turn every 2 minutes). Independent of the player, who may not have ticked yet.
+         GL11.glRotatef(25.0F, 1.0F, 0.0F, 0.0F);
          GL11.glRotatef(System.currentTimeMillis() % 120000L / 120000.0F * 360.0F, 0.0F, 1.0F, 0.0F);
-      } else {
-         GL11.glRotatef(this.player.xRot, 1.0F, 0.0F, 0.0F);
-         GL11.glRotatef(this.player.yRot, 0.0F, 1.0F, 0.0F);
+         GL11.glTranslatef(-this.level.width / 2.0F, -(this.level.depth * 2 / 3 + 24.0F), -this.level.height / 2.0F);
+         return;
       }
+      GL11.glRotatef(this.player.xRot, 1.0F, 0.0F, 0.0F);
+      GL11.glRotatef(this.player.yRot, 0.0F, 1.0F, 0.0F);
       float x = this.player.xo + (this.player.x - this.player.xo) * a;
       float y = this.player.yo + (this.player.y - this.player.yo) * a;
       float z = this.player.zo + (this.player.z - this.player.zo) * a;
@@ -361,6 +363,10 @@ public class RubyDung implements Runnable {
             this.level.save();
          }
       }
+
+      // Behind a menu nobody is playing, so build the world faster: 8 chunks a frame instead of 1
+      Screen menu = Screens.current();
+      Chunk.maxRebuildsPerFrame = menu != null && menu.showsPanorama() ? 16 : 2;
 
       GL11.glClear(16640);
       this.setupCamera(a);
