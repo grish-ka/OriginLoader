@@ -27,6 +27,13 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 - `ModLoader.getMods()` / `ModInfo`, `OriginVersion.get()`, and `RubyDung.getInstance()` with
   `quit()`, `saveLevel()`, `getLevel()`, `getPlayer()`.
 
+### Fixed
+
+- CI and release downloads of LWJGL no longer fail when Maven Central rate-limits GitHub's runners
+  (HTTP 429). They retry, fall back to Google's mirror of Maven Central, and check each file
+  against a pinned SHA-256. `gradle.yml` also fails on an HTTP error now, rather than saving the
+  error page.
+
 ### Changed
 
 - Esc opens the pause menu instead of quitting the game.

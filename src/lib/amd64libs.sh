@@ -20,8 +20,18 @@ cd "$LIB_DIR" || { echo -e "${RED}[ERROR]${NC} Could not enter directory"; exit 
 
 # 2. Download official LWJGL 2.9.3 Linux natives JAR
 echo -ne "${BLUE}[WAIT]${NC} Downloading LWJGL 2.9.3 Linux platform JAR... "
-wget -q "https://repo1.maven.org/maven2/org/lwjgl/lwjgl/lwjgl-platform/2.9.3/lwjgl-platform-2.9.3-natives-linux.jar" -O temp_natives.jar
-if [ $? -eq 0 ]; then
+# Maven Central, then Google's mirror of it (Central rate-limits shared IPs such as CI runners)
+NATIVES_PATH="org/lwjgl/lwjgl/lwjgl-platform/2.9.3/lwjgl-platform-2.9.3-natives-linux.jar"
+NATIVES_SHA256="bde1c15125d668f4a1a2be996c8e4cc1b299748803fe8fe9cd367d4dfa4c052a"
+fetched=1
+for mirror in https://repo1.maven.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do
+    if wget -q --tries=3 --waitretry=5 --retry-on-http-error=429,500,502,503,504 "$mirror/$NATIVES_PATH" -O temp_natives.jar \
+        && echo "$NATIVES_SHA256  temp_natives.jar" | sha256sum -c --status; then
+        fetched=0
+        break
+    fi
+done
+if [ $fetched -eq 0 ]; then
     echo -e "${GREEN}[OK]${NC}"
 else
     echo -e "${RED}[FAILED]${NC}"
