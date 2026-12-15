@@ -20,7 +20,7 @@ cd "$LIB_DIR" || { echo -e "${RED}[ERROR]${NC} Could not enter directory"; exit 
 
 # 2. Download official LWJGL 2.9.3 Linux natives JAR
 echo -ne "${BLUE}[WAIT]${NC} Downloading LWJGL 2.9.3 Linux platform JAR... "
-wget -q "https://repo1.maven.org/maven2/org/lwjgl/lwjgl/lwjgl-platform/2.9.3/lwjgl-platform-2.9.3-natives-linux.jar" -O temp_natives.jar
+wget -q --tries=5 --waitretry=10 --retry-on-http-error=429,500,502,503,504 "https://repo1.maven.org/maven2/org/lwjgl/lwjgl/lwjgl-platform/2.9.3/lwjgl-platform-2.9.3-natives-linux.jar" -O temp_natives.jar
 if [ $? -eq 0 ]; then
     echo -e "${GREEN}[OK]${NC}"
 else

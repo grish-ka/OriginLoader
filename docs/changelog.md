@@ -27,6 +27,11 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 - `ModLoader.getMods()` / `ModInfo`, `OriginVersion.get()`, and `RubyDung.getInstance()` with
   `quit()`, `saveLevel()`, `getLevel()`, `getPlayer()`.
 
+### Fixed
+
+- CI and release downloads of LWJGL retry on rate limiting (HTTP 429) and server errors, instead of
+  failing the run. `gradle.yml` also fails on an HTTP error now, rather than saving the error page.
+
 ### Changed
 
 - Esc opens the pause menu instead of quitting the game.
