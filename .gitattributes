@@ -1,0 +1,2 @@
+# Windows batch files need CRLF line endings, also when the release zip is built on Linux
+*.bat text eol=crlf
