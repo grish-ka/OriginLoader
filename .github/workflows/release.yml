@@ -81,6 +81,12 @@ jobs:
           ls smoke/.minecraft/mods/itemAPI-*.jar smoke/.minecraft/mods/helloMod-*.jar smoke/.minecraft/mods/originMultiplayer-*.jar
           java -Duser.home="$PWD/smoke" -cp smoke/.minecraft/versions/rd-132211.jar .github/scripts/SmokeLoad.java
 
+    - name: Test that the world saves and loads
+      run: |
+          # A home of its own, so the test starts with no level.dat
+          mkdir -p worldtest
+          java -Duser.home="$PWD/worldtest" -cp smoke/.minecraft/versions/rd-132211.jar .github/scripts/WorldSaveLoad.java
+
     - name: Test the multiplayer server
       run: |
           mkdir -p mptest

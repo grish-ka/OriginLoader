@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'me.grishka'
-version = '1.0.0'
+version = '1.0.1-alpha.1'
 
 // MANDATORY: This tells the 'run' task which class to launch
 application {

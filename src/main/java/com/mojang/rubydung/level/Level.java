@@ -39,18 +39,35 @@ public class Level {
       this.load();
    }
 
+   /** The save file: {@code .minecraft/worlds/level.dat}, the gzipped block array. */
+   public static File saveFile() {
+      return new File(OriginDirectories.WORLDS_DIR, "level.dat");
+   }
+
+   /**
+    * Loads the saved world, if there is one. With no save, or one that can't be read, the freshly
+    * generated world stays as it is.
+    */
    public void load() {
-      try {
-         DataInputStream dis = new DataInputStream(new GZIPInputStream(new FileInputStream(new File(OriginDirectories.WORLDS_DIR, "level.dat"))));
-         this.calcLightDepths(0, 0, this.width, this.height);
+      File file = saveFile();
+      if (!file.isFile()) {
+         return; // first run: nothing saved yet
+      }
 
-         for (int i = 0; i < this.levelListeners.size(); i++) {
-            this.levelListeners.get(i).allChanged();
-         }
+      // Read into a separate buffer, so a damaged file can't leave the world half-overwritten
+      byte[] loaded = new byte[this.blocks.length];
+      try (DataInputStream dis = new DataInputStream(new GZIPInputStream(new FileInputStream(file)))) {
+         dis.readFully(loaded);
+      } catch (Exception e) {
+         System.err.println("Couldn't load " + file + ", starting a new world: " + e);
+         return;
+      }
 
-         dis.close();
-      } catch (Exception var3) {
-         var3.printStackTrace();
+      System.arraycopy(loaded, 0, this.blocks, 0, loaded.length);
+      this.calcLightDepths(0, 0, this.width, this.height);
+
+      for (int i = 0; i < this.levelListeners.size(); i++) {
+         this.levelListeners.get(i).allChanged();
       }
    }
 
@@ -92,12 +109,18 @@ public class Level {
       if (!this.savingEnabled) {
          return;
       }
+      // Write a temporary file and then swap it in, so a crash mid-save can't corrupt level.dat
+      File file = saveFile();
+      File tmp = new File(file.getPath() + ".tmp");
       try {
-         DataOutputStream dos = new DataOutputStream(new GZIPOutputStream(new FileOutputStream(new File(OriginDirectories.WORLDS_DIR, "level.dat"))));
-         dos.write(this.blocks);
-         dos.close();
-      } catch (Exception var2) {
-         var2.printStackTrace();
+         file.getParentFile().mkdirs();
+         try (DataOutputStream dos = new DataOutputStream(new GZIPOutputStream(new FileOutputStream(tmp)))) {
+            dos.write(this.blocks);
+         }
+         java.nio.file.Files.move(tmp.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+      } catch (Exception e) {
+         System.err.println("Couldn't save " + file + ": " + e);
+         tmp.delete();
       }
    }
 
