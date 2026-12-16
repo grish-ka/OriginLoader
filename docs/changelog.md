@@ -15,6 +15,25 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 
 ## [Unreleased]
 
+## [1.0.1-alpha.1] — 2026-12-16
+
+The first 1.0.1 alpha. Each 1.0.1 alpha fixes one bug; 1.0.1 collects them.
+
+### Fixed
+
+- Worlds now load again. Since 1.0-SNAPSHOT, `Level.load()` opened `level.dat` without reading it,
+  so every launch started a fresh world and quitting saved it over your old one. A missing save
+  now starts a new world quietly. An unreadable save is reported, and the game starts a new world
+  rather than a half-loaded one.
+- `Level.save()` writes `level.dat.tmp` and then swaps it in, so a crash while saving can't leave a
+  damaged `level.dat`.
+
+### Added
+
+- `Level.saveFile()`: where the world is saved (`.minecraft/worlds/level.dat`).
+- A release test that saves a world, loads it again and checks the blocks, so this can't break
+  unnoticed again.
+
 ## [1.0.0] — 2026-12-15
 
 The first stable release. Mods written against the 1.0 API keep working through 1.x.
