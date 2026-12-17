@@ -15,6 +15,11 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 
 ## [Unreleased]
 
+### Added
+
+- Sprint 1.0.0 (`examples/sprintMod`), a new example mod: hold Left Ctrl or double-tap W to run
+  about 1.6 times as fast. It is not in the portable zip. See [Sprint](mods/sprint.md).
+
 ## [1.0.1-alpha.2] — 2026-12-17
 
 The bug fix of this alpha is the multiplayer server freeze. It also carries the macOS support and
