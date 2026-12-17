@@ -15,6 +15,18 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 
 ## [Unreleased]
 
+### Added
+
+- macOS support in the portable zip: LWJGL 2.9.3's macOS libraries (`liblwjgl.dylib`,
+  `openal.dylib`), and four double-clickable scripts. `run-local.command` and
+  `run-server-local.command` use a JDK unpacked into a `java` folder next to them;
+  `run.command` and `run-server.command` use the Java installed on the Mac. See
+  [Getting Started](getting-started.md#play-on-a-mac).
+
+### Changed
+
+- The `.sh` and `.command` scripts are executable in the portable zip.
+
 ## [1.0.1-alpha.1] — 2026-12-16
 
 The first 1.0.1 alpha. Each 1.0.1 alpha fixes one bug; 1.0.1 collects them.

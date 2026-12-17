@@ -1,2 +1,5 @@
 # Windows batch files need CRLF line endings, also when the release zip is built on Linux
 *.bat text eol=crlf
+# Shell and macOS .command scripts need LF line endings, also when checked out on Windows
+*.sh text eol=lf
+*.command text eol=lf

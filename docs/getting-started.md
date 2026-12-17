@@ -23,6 +23,31 @@
 | `./gradlew packageReleaseZip` | Portable release zip |
 | `./gradlew packageMDKZip` | Mod Development Kit zip |
 
+## Play on a Mac
+
+1. Download the Portable zip from the [releases](https://github.com/grish-ka/OriginLoader/releases)
+   and unzip it.
+2. Download Java 17 from [Adoptium](https://adoptium.net): **macOS, x64, JDK, `.tar.gz`**.
+   Take x64 even on an Apple Silicon (M1 and later) Mac. LWJGL 2.9.3's macOS libraries
+   are Intel-only, and macOS runs them through Rosetta 2.
+3. Make a folder named `java` inside the OriginLoader folder and unpack the `.tar.gz` into
+   it. The scripts find `java/jdk-17…/Contents/Home/bin/java` as it unpacks, or `java/bin/java`.
+4. Double-click `run-local.command` for the game, or `run-server-local.command` for the
+   multiplayer server.
+
+| Script | Starts | Java it uses |
+| --- | --- | --- |
+| `run-local.command` | the game | the `java` folder |
+| `run-server-local.command` | the server | the `java` folder |
+| `run.command` | the game | Java installed on the Mac (`JAVA_HOME`, then `java` on the PATH) |
+| `run-server.command` | the server | Java installed on the Mac |
+
+The game scripts stop with a message when Java is older than 17 or is the Apple Silicon
+(aarch64) build. The server has no native libraries, so it runs on either build.
+
+If macOS refuses to open a script ("cannot be verified"), open **System Settings › Privacy &
+Security** and click **Open Anyway**, or run it in Terminal as `bash run-local.command`.
+
 ## Controls
 
 | Input | Action |

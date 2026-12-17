@@ -40,6 +40,12 @@ jobs:
           bash .github/scripts/maven-fetch.sh org/lwjgl/lwjgl/lwjgl_util/2.9.3/lwjgl_util-2.9.3.jar 6f4a261384e1688a3359420efce5275c8693b822a8c6eaa1e20d5cc126a51571 src/lib/lwjgl_util.jar
           bash src/lib/amd64libs.sh
 
+    - name: Install LWJGL 2 macOS natives
+      run: |
+          bash .github/scripts/maven-fetch.sh org/lwjgl/lwjgl/lwjgl-platform/2.9.3/lwjgl-platform-2.9.3-natives-osx.jar a7e07294da3eb6f6747c2edd4cc43f8936a0aa1b8c6be5652e8bec62045619ec natives-osx.jar
+          unzip -q -o natives-osx.jar liblwjgl.dylib openal.dylib -d src/lib/natives
+          rm natives-osx.jar
+
     - name: Read project version
       id: version
       run: |
@@ -72,8 +78,15 @@ jobs:
       run: |
           mkdir -p smoke
           unzip -q release/*-Portable*.zip -d smoke
-          for f in .minecraft/versions/rd-132211.jar .minecraft/bin/natives/liblwjgl64.so .minecraft/bin/natives/lwjgl64.dll run-server.sh run-server.bat; do
+          for f in .minecraft/versions/rd-132211.jar .minecraft/bin/natives/liblwjgl64.so .minecraft/bin/natives/lwjgl64.dll \
+                   .minecraft/bin/natives/liblwjgl.dylib .minecraft/bin/natives/openal.dylib run-server.sh run-server.bat; do
             test -f "smoke/$f" || { echo "::error::Portable zip is missing $f"; exit 1; }
+          done
+          # The shell and macOS scripts: present, executable in the zip, LF line endings, valid bash
+          for f in run.sh run-server.sh run.command run-server.command run-local.command run-server-local.command; do
+            test -x "smoke/$f" || { echo "::error::Portable zip is missing $f or it is not executable"; exit 1; }
+            ! grep -q $'\r' "smoke/$f" || { echo "::error::$f has CRLF line endings"; exit 1; }
+            bash -n "smoke/$f"
           done
           for d in worlds logs config; do
             test ! -e "smoke/.minecraft/$d" || { echo "::error::Portable zip carries a local .minecraft/$d"; exit 1; }
@@ -105,6 +118,26 @@ jobs:
           if ! grep -q "World saved" mptest/server.log || ! test -s smoke/server/world.dat; then
             echo "::error::The server did not save smoke/server/world.dat on stop"; status=1
           fi
+          exit $status
+
+    - name: Test that run-server-local.command finds Java in the java folder
+      run: |
+          # Lay the runner's JDK out the way Adoptium's macOS .tar.gz unpacks: java/jdk-17.../Contents/Home
+          mkdir -p smoke/java/jdk-17-test/Contents
+          ln -s "$JAVA_HOME" smoke/java/jdk-17-test/Contents/Home
+          mkdir -p localtest
+          mkfifo localtest/console
+          # PATH without java, so the script can only succeed through the java folder
+          env -u JAVA_HOME PATH=/usr/bin:/bin smoke/run-server-local.command --port 25598 < localtest/console > localtest/server.log 2>&1 &
+          server=$!
+          exec 3> localtest/console
+          for i in $(seq 1 30); do grep -q "listening on port" localtest/server.log && break; sleep 1; done
+          status=0
+          grep -q "listening on port" localtest/server.log || { echo "::error::Server did not start from the java folder"; status=1; }
+          echo stop >&3
+          timeout 30 tail --pid=$server -f /dev/null || { kill $server; status=1; }
+          echo "--- server log"; cat localtest/server.log
+          rm -rf smoke/java
           exit $status
 
     - name: Check the MDK zip
