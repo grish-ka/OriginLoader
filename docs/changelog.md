@@ -17,6 +17,8 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 
 ### Added
 
+- Fly 1.0.0 (`examples/flyMod`), a new example mod: double-tap space to fly, hold space to go up
+  and Left Shift to go down. It is not in the portable zip. See [Fly](mods/fly.md).
 - Sprint 1.0.0 (`examples/sprintMod`), a new example mod: hold Left Ctrl or double-tap W to run
   about 1.6 times as fast. It is not in the portable zip. See [Sprint](mods/sprint.md).
 - Tools 1.0.0 (`examples/toolsMod`), a new example mod for itemAPI: a pickaxe that breaks rock
