@@ -10,6 +10,8 @@ the inventory is open.
 
 It needs no other mod. On a multiplayer server only the players who want it need it.
 
+It comes in the portable zip, and each release also has it as a separate download.
+
 ## Building
 
 ```

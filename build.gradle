@@ -55,7 +55,9 @@ tasks.register('BuildExamples') {
         def isWindows = System.getProperty('os.name').toLowerCase().contains('windows')
         def gradlew = isWindows ? "${rootDir}/gradlew.bat" : "${rootDir}/gradlew"
 
-        ['examples/helloMod', 'examples/itemAPI', 'examples/originMultiplayer'].each { modDir ->
+        // toolsMod compiles against itemAPI's jar, so itemAPI comes first
+        ['examples/helloMod', 'examples/itemAPI', 'examples/originMultiplayer',
+         'examples/toolsMod', 'examples/sprintMod', 'examples/flyMod'].each { modDir ->
             exec {
                 workingDir modDir
                 commandLine gradlew, 'clean', 'build'

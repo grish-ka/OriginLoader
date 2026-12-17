@@ -5,7 +5,8 @@ import com.mojang.rubydung.level.Tile;
 
 /**
  * Release smoke test: loads the mods from an unpacked portable zip (user.home must point at the
- * folder holding .minecraft) without opening a window, and fails if itemAPI, helloMod or Origin Multiplayer didn't load.
+ * folder holding .minecraft) without opening a window, and fails if itemAPI, helloMod, Origin Multiplayer,
+ * Tools, Sprint or Fly didn't load.
  * Run: java -Duser.home=<dir> -cp <dir>/.minecraft/versions/rd-132211.jar SmokeLoad.java
  */
 public class SmokeLoad {
@@ -38,6 +39,13 @@ public class SmokeLoad {
             fail("itemAPI's origin.json metadata was not picked up: " + itemApi);
         }
         if (mods.stream().noneMatch(m -> m.id.equals("originmp") && m.isLoaded())) fail("Origin Multiplayer did not load");
+        for (String id : new String[] {"tools", "sprint", "fly"}) {
+            if (mods.stream().noneMatch(m -> m.id.equals(id) && m.isLoaded())) fail("mod " + id + " did not load");
+        }
+        Class<?> itemApiClass = Class.forName("com.grishka.itemapi.ItemAPI", true, cl);
+        for (String id : new String[] {"tools:pickaxe", "tools:axe", "tools:sword"}) {
+            if (itemApiClass.getMethod("getItem", String.class).invoke(null, id) == null) fail("item " + id + " was not registered");
+        }
 
         Object inv = Class.forName("com.grishka.itemapi.ItemAPI", true, cl).getMethod("getInventory").invoke(null);
         Object first = inv.getClass().getMethod("getStack", int.class).invoke(inv, 0);
