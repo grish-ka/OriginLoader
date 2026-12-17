@@ -141,7 +141,12 @@ tasks.register('packageReleaseZip', Zip) {
     // 3. Include launch scripts at root
     into("") {
         from("dist-scripts") {
-            include "run.bat", "run.sh", "run-server.bat", "run-server.sh", "README.txt"
+            include "run.bat", "run-server.bat", "README.txt"
+        }
+        // The shell and macOS scripts are executable, so Terminal and Finder can start them
+        from("dist-scripts") {
+            include "*.sh", "*.command"
+            filePermissions { unix("rwxr-xr-x") }
         }
     }
 }

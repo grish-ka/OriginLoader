@@ -15,12 +15,21 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 
 ## [Unreleased]
 
+### Added
+
+- macOS support in the portable zip: LWJGL 2.9.3's macOS libraries (`liblwjgl.dylib`,
+  `openal.dylib`), and four double-clickable scripts. `run-local.command` and
+  `run-server-local.command` use a JDK unpacked into a `java` folder next to them;
+  `run.command` and `run-server.command` use the Java installed on the Mac. See
+  [Getting Started](getting-started.md#play-on-a-mac).
+
 ### Changed
 
 - The title screen's corner shows the version when the game runs from source too:
   `OriginLoader dev 1.0.1-alpha.1` from `gradlew run` or an IDE, instead of `OriginLoader dev`.
   The build writes the version into `origin-version.properties`, which `OriginVersion.get()`
   reads when the jar manifest is absent. New `OriginVersion.isDev()`.
+- The `.sh` and `.command` scripts are executable in the portable zip.
 
 ## [1.0.1-alpha.1] — 2026-12-16
 
