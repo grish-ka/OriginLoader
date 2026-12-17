@@ -17,6 +17,8 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 
 ### Added
 
+- Sprint 1.0.0 (`examples/sprintMod`), a new example mod: hold Left Ctrl or double-tap W to run
+  about 1.6 times as fast. It is not in the portable zip. See [Sprint](mods/sprint.md).
 - Tools 1.0.0 (`examples/toolsMod`), a new example mod for itemAPI: a pickaxe that breaks rock
   3x3x3, an axe that chops a whole stacked column, and a sword that dashes forward instead of
   breaking blocks. It is not in the portable zip. See [Tools](mods/tools.md).

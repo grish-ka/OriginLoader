@@ -12,6 +12,7 @@ events, and ships with example mods.
 - [Menus and Screens](reference/menus.md): title screen, pause menu, and the mod API for menus and custom screens
 - [itemAPI](mods/itemapi.md): the items, inventory and hotbar library mod
 - [Origin Multiplayer](mods/originmultiplayer.md): the dedicated server and multiplayer client mod
+- [Sprint](mods/sprint.md): hold Left Ctrl or double-tap W to run faster
 - [Tools](mods/tools.md): a pickaxe, an axe and a sword for itemAPI
 - [Claude Bridge](mods/claudebridge.md): lets Claude Code see and play the game through a local control port
 - [Changelog](changelog.md): what changed, newest first
