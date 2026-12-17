@@ -13,7 +13,9 @@ import org.lwjgl.input.Mouse;
  * {@code .minecraft/config/claudebridge.token}, which changes each time the bridge starts.
  *
  * <p>Options: {@code -Dclaudebridge.port=25580}; {@code -Dclaudebridge.nograb=true} leaves the
- * mouse free while playing, so the game doesn't take over the mouse on a shared desktop.
+ * mouse free while playing, so the game doesn't take over the mouse on a shared desktop;
+ * {@code -Dclaudebridge.fps=30} caps the frame rate (0, the default, = no cap), so a second game on
+ * the same computer doesn't slow down the one a person is playing.
  */
 public class ClaudeBridgeMod {
     public static final String VERSION = "0.1.0";
@@ -21,6 +23,8 @@ public class ClaudeBridgeMod {
     private static BridgeServer server;
     private static final Actions ACTIONS = new Actions();
     private static final boolean NO_GRAB = Boolean.getBoolean("claudebridge.nograb");
+    private static final int FPS_CAP = Integer.getInteger("claudebridge.fps", 0);
+    private static long nextFrameNanos;
 
     public static void init() {
         OriginLogger.LOGGER.info("[claudebridge] Claude Bridge " + VERSION + " (F8 turns it on or off)");
@@ -37,6 +41,7 @@ public class ClaudeBridgeMod {
             return false;
         });
         OriginEvents.registerHudRenderer((w, h, a) -> {
+            capFrameRate();
             if (server == null) return;
             String line = "Claude bridge on :" + server.port();
             String doing = ACTIONS.doing();
@@ -47,6 +52,23 @@ public class ClaudeBridgeMod {
         OriginEvents.registerPostInit(ACTIONS::hookChat);
 
         if ("on".equalsIgnoreCase(System.getProperty("claudebridge"))) start();
+    }
+
+    /** Sleeps on the render thread (the HUD pass runs once a frame) to keep to FPS_CAP. */
+    private static void capFrameRate() {
+        if (FPS_CAP <= 0) return;
+        long frame = 1_000_000_000L / FPS_CAP;
+        long now = System.nanoTime();
+        if (nextFrameNanos > now) {
+            long wait = nextFrameNanos - now;
+            try {
+                Thread.sleep(wait / 1_000_000L, (int) (wait % 1_000_000L));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            now = System.nanoTime();
+        }
+        nextFrameNanos = Math.max(nextFrameNanos + frame, now);
     }
 
     private static synchronized void toggle() {
