@@ -19,7 +19,8 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 
 - Claude Bridge 0.1.0 (`examples/claudeBridge`), a new example mod. It lets Claude Code, or any
   local program, see and play the game through an HTTP server on 127.0.0.1: screenshots, state,
-  block maps, and commands to walk, look, place, break, fill, press mod keys and chat. It is off
+  block maps, and commands to walk, parkour-jump (`leap`), look, place, break, fill, press mod keys
+  and chat. It is off
   until F8 or `-Dclaudebridge=on`, and needs a token that changes each start. It is not in the
   portable zip. See [Claude Bridge](mods/claudebridge.md).
 

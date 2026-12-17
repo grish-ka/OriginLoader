@@ -43,7 +43,7 @@ curl -s -H "X-Bridge-Token: $T" 127.0.0.1:25580/do --data-binary $'play\nwalk 60
 
 | Request | Returns |
 | --- | --- |
-| `GET /state` | JSON: the open screen, the player's position (`y` is the middle of the player, `feet` its bottom), yaw and pitch, the block it looks at and where a block would be placed, world size, tile ids |
+| `GET /state` | JSON: the open screen, the player's position (`y` is eye height, `feet` the bottom, 1.62 lower), yaw and pitch, the block it looks at and where a block would be placed, world size, tile ids |
 | `GET /blocks?x0=&y0=&z0=&x1=&y1=&z1=` | Block ids as text, one layer per y from the top down; `.` is air, then ids in base 36. At most 65536 blocks |
 | `GET /top?x0=&z0=&x1=&z1=` | The y of the highest block in each column |
 | `GET /screenshot[?max=960]` | The last frame as PNG, scaled down to at most `max` pixels wide |
@@ -57,8 +57,9 @@ Commands for `/do`:
 | `look <yaw> <pitch>` | Yaw 0 faces -z, 90 faces +x. Pitch -90 is straight up, 90 straight down |
 | `lookat <x> <y> <z>` | Faces a point; use `.5` for a block's centre |
 | `walk <x> <z> [ticks]` | Walks there like holding W, jumping when blocked; gives up after `ticks` (400) |
+| `leap <x> <y> <z>` | A parkour jump onto that block: backs up for a run-up, runs at it, jumps at the edge and steers in the air. Reports `landed on` or `MISSED`. Straight 2-block gaps and 1x1 diagonals work; longer diagonals are too far |
 | `jump` | Jumps if on the ground |
-| `tp <x> <y> <z>` | Teleports; `y` is the middle of the player, 0.9 above the feet |
+| `tp <x> <y> <z>` | Teleports; `y` is eye height, 1.62 above the feet: to stand on block y `b`, pass `b + 2.62` |
 | `place <x> <y> <z>` | Places like a left click: mods decide what (with itemAPI, the selected hotbar block) |
 | `break <x> <y> <z>` | Breaks like a right click; mods may give drops |
 | `set <x> <y> <z> <tile>` | Sets one block directly; 0 is air |

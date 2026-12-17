@@ -268,6 +268,10 @@ final class Actions {
                 OriginEvents.fireKey(key, false);
                 return Step.now(cmd + " " + a[1] + (used ? "" : " (no mod used it)"));
             }
+            case "leap": {
+                need(a, 4);
+                return leap(p, level, i(a[1]), i(a[2]), i(a[3]));
+            }
             case "walkto": {
                 need(a, 2);
                 String name = a[1];
@@ -326,6 +330,72 @@ final class Actions {
                 lastX = p.x;
                 lastZ = p.z;
                 return null;
+            }
+        };
+    }
+
+    /**
+     * A parkour jump onto the block at (bx, by, bz): run at it, jump at the last moment before the
+     * edge (or when close enough), steer in the air, and report where it landed.
+     */
+    private Step leap(Player p, Level level, int bx, int by, int bz) {
+        float tx = bx + 0.5F, tz = bz + 0.5F;
+        return new Step(true) {
+            int ticks;
+            boolean jumped;
+            int airTicks;
+            int backup = -1; // ticks spent backing up for a run-up; -1 = not started
+
+            String tick() {
+                float dx = tx - p.x, dz = tz - p.z;
+                float dist = (float) Math.sqrt(dx * dx + dz * dz);
+                if (ticks++ > 400) return "leap: gave up after 400 ticks at " + pos(p);
+                p.yRot = (float) Math.toDegrees(Math.atan2(dx, -dz));
+                if (!jumped) {
+                    if (!p.onGround) return null; // still landing from before
+                    // Already on it (a 1-step move): done
+                    if (onTarget() && dist < 0.35F) return "leap: already on " + bx + " " + by + " " + bz;
+                    double fx = Math.sin(Math.toRadians(p.yRot)), fz = -Math.cos(Math.toRadians(p.yRot));
+                    int below = (int) Math.floor(p.bb.y0 - 0.5F);
+                    // Run-up: first back away from the target while there is ground behind (max 12 ticks)
+                    if (backup < 12 && dist > 1.6F) {
+                        if (backup < 0) backup = 0;
+                        int bxx = (int) Math.floor(p.x - fx * 0.35), bzz = (int) Math.floor(p.z - fz * 0.35);
+                        if (below >= 0 && level.isTile(bxx, below, bzz)) {
+                            backup++;
+                            p.moveRelative(0.0F, 1.0F, 0.02F);
+                            return null;
+                        }
+                        backup = 12;
+                    }
+                    p.moveRelative(0.0F, -1.0F, 0.02F);
+                    // Jump when the ground ends just ahead, or when the target is within reach
+                    int ax = (int) Math.floor(p.x + fx * 0.45), az = (int) Math.floor(p.z + fz * 0.45);
+                    boolean edge = below < 0 || !level.isTile(ax, below, az);
+                    if (edge || dist < 1.6F) {
+                        p.yd = 0.12F;
+                        jumped = true;
+                    }
+                    return null;
+                }
+                // In the air: keep pushing towards the pad, ease off when above it
+                airTicks++;
+                if (dist > 0.25F) p.moveRelative(0.0F, -1.0F, 0.005F);
+                else {
+                    p.xd *= 0.5F;
+                    p.zd *= 0.5F;
+                }
+                if (airTicks > 2 && p.onGround) {
+                    if (onTarget()) return "leap: landed on " + bx + " " + by + " " + bz;
+                    return "leap: MISSED, landed at " + pos(p);
+                }
+                return null;
+            }
+
+            /** Standing on the target: feet on its top and the bounding box overlapping it. */
+            boolean onTarget() {
+                return Math.abs(p.bb.y0 - (by + 1)) < 0.05F
+                        && p.bb.x1 > bx && p.bb.x0 < bx + 1 && p.bb.z1 > bz && p.bb.z0 < bz + 1;
             }
         };
     }

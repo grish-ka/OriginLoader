@@ -44,8 +44,9 @@ final class BridgeServer {
           look <yaw> <pitch>         yaw 0 = towards -z, 90 = +x; pitch -90 up .. 90 down
           lookat <x> <y> <z>         face a point (use .5 for a block's centre)
           walk <x> <z> [ticks]       walk there, jumping over 1-block steps (default up to 400 ticks)
+          leap <x> <y> <z>           parkour jump onto that block: run, jump at the edge, steer
           jump
-          tp <x> <y> <z>             teleport (y is the middle of the player, 0.9 above the feet)
+          tp <x> <y> <z>             teleport (y is eye height, 1.62 above the feet)
           place <x> <y> <z>          place what is held, like a left click (mods may change or cancel it)
           break <x> <y> <z>          break a block, like a right click (mods may give drops)
           set <x> <y> <z> <tile>     set a block directly (0 = air)
