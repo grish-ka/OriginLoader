@@ -1,7 +1,7 @@
 {
   "id": "originmp",
   "name": "Origin Multiplayer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "mainClass": "com.grishka.originmp.OriginMultiplayerMod",
   "description": "Play together on a dedicated server: shared world, players, chat and player list."
 }

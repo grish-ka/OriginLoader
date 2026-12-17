@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * The dedicated Origin Multiplayer server. Needs neither the game nor LWJGL:
  *
- * <pre>java -jar originMultiplayer-1.0.0.jar [--port 25570] [--world world.dat] [--max-players 8]</pre>
+ * <pre>java -jar originMultiplayer-1.0.1.jar [--port 25570] [--world world.dat] [--max-players 8]</pre>
  *
  * Console commands: {@code list}, {@code say <message>}, {@code kick <name>}, {@code save}, {@code stop}.
  */
@@ -258,6 +258,15 @@ public class OriginServer {
         this.running = false;
         log("Stopping");
         for (ClientHandler p : this.players) p.kick("Server stopped");
+        // Sending is asynchronous: give the "Server stopped" packets a moment to go out
+        long deadline = System.currentTimeMillis() + 2_000;
+        for (ClientHandler p : this.players) {
+            try {
+                p.conn.awaitClosed(Math.max(0, deadline - System.currentTimeMillis()));
+            } catch (InterruptedException e) {
+                break;
+            }
+        }
         try {
             if (this.serverSocket != null) this.serverSocket.close();
         } catch (IOException ignored) {

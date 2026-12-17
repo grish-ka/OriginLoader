@@ -53,7 +53,7 @@ class ClientHandler implements Runnable {
             reason = "Timed out";
             kick(reason);
         } catch (EOFException | SocketException e) {
-            reason = "Connection closed";
+            reason = this.conn.dropReason() != null ? this.conn.dropReason() : "Connection closed";
         } catch (LeaveException e) {
             reason = e.getMessage();
         } catch (IOException e) {

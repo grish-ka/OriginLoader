@@ -4,15 +4,15 @@ plugins {
 }
 
 group = 'com.grishka'
-version = '1.0.0'
+version = '1.0.1'
 
 originMod {
     MODID = 'originmp'
-    MODVERSION = '1.0.0'
+    MODVERSION = '1.0.1'
 }
 
 base {
-    archivesName = 'originMultiplayer'   // -> build/libs/originMultiplayer-1.0.0.jar
+    archivesName = 'originMultiplayer'   // -> build/libs/originMultiplayer-1.0.1.jar
 }
 
 java {
@@ -45,7 +45,7 @@ jar {
     dependsOn 'verifyTextures'
     manifest {
         attributes 'Origin-Mod-Class': 'com.grishka.originmp.OriginMultiplayerMod',
-                   // The same jar is the dedicated server: java -jar originMultiplayer-1.0.0.jar
+                   // The same jar is the dedicated server: java -jar originMultiplayer-1.0.1.jar
                    'Main-Class': 'com.grishka.originmp.server.OriginServer'
     }
 }
