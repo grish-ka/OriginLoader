@@ -3,6 +3,7 @@ package com.mojang.rubydung;
 import com.mojang.rubydung.event.BlockBreakEvent;
 import com.mojang.rubydung.event.BlockPlaceEvent;
 import com.mojang.rubydung.event.OriginEvents;
+import com.mojang.rubydung.gui.Gui;
 import com.mojang.rubydung.gui.PauseScreen;
 import com.mojang.rubydung.gui.Screen;
 import com.mojang.rubydung.gui.Screens;
@@ -419,6 +420,9 @@ public class RubyDung implements Runnable {
       GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
       Screen screen = Screens.current();
+      if (screen == null) {
+         this.renderCrosshair();
+      }
       if (screen == null || !screen.hidesHud()) {
          OriginEvents.fireHud(this.width, this.height, a);
       }
@@ -439,6 +443,23 @@ public class RubyDung implements Runnable {
       GL11.glPopMatrix();
       GL11.glMatrixMode(GL11.GL_MODELVIEW);
       GL11.glPopMatrix();
+   }
+
+   /**
+    * A "+" in the middle of the screen, where blocks are placed and broken. It inverts the colours
+    * behind it, so it shows on sky, grass and rock alike.
+    */
+   private void renderCrosshair() {
+      int arm = 9;
+      int thick = 2;
+      int left = this.width / 2 - thick / 2;
+      int top = this.height / 2 - thick / 2;
+      GL11.glBlendFunc(GL11.GL_ONE_MINUS_DST_COLOR, GL11.GL_ONE_MINUS_SRC_COLOR);
+      // Horizontal bar, then the vertical bar above and below it, so no pixel is inverted twice
+      Gui.fill(left - arm, top, arm * 2 + thick, thick, 0xFFFFFFFF);
+      Gui.fill(left, top - arm, thick, arm, 0xFFFFFFFF);
+      Gui.fill(left, top + thick, thick, arm, 0xFFFFFFFF);
+      GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
    }
 
    public int getWidth() {
