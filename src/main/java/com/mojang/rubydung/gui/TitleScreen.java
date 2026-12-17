@@ -38,7 +38,7 @@ public class TitleScreen extends Screen {
 
         // Corner text: loader version, mod count, then lines from mods
         List<String> lines = new ArrayList<>();
-        lines.add("OriginLoader " + OriginVersion.get());
+        lines.add("OriginLoader " + (OriginVersion.isDev() ? "dev " : "") + OriginVersion.get());
         int loaded = 0, failed = 0;
         for (ModInfo m : ModLoader.getMods()) {
             if (m.isLoaded()) loaded++; else failed++;

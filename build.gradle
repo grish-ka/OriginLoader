@@ -38,6 +38,13 @@ jar {
     }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
+// The version for OriginVersion when the game runs from classes, without the jar's manifest
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('origin-version.properties') {
+        expand(version: project.version)
+    }
+}
 
 tasks.register('BuildExamples') {
     group = 'build'
