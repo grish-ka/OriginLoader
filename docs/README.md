@@ -12,6 +12,7 @@ events, and ships with example mods.
 - [Menus and Screens](reference/menus.md): title screen, pause menu, and the mod API for menus and custom screens
 - [itemAPI](mods/itemapi.md): the items, inventory and hotbar library mod
 - [Origin Multiplayer](mods/originmultiplayer.md): the dedicated server and multiplayer client mod
+- [Fly](mods/fly.md): double-tap space to fly
 - [Changelog](changelog.md): what changed, newest first
 
 ## Overview

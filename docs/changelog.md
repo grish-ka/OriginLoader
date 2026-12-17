@@ -17,6 +17,11 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 
 ### Added
 
+- Fly 1.0.0 (`examples/flyMod`), a new example mod: double-tap space to fly, hold space to go up
+  and Left Shift to go down. It is not in the portable zip. See [Fly](mods/fly.md).
+
+### Added
+
 - A crosshair: a small "+" in the middle of the screen while playing, where blocks are placed and
   broken. It inverts the colours behind it, so it shows on sky, grass and rock. It is hidden on the
   title screen, the pause menu and other screens such as the inventory.

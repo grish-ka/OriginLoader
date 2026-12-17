@@ -1,0 +1,7 @@
+{
+  "id": "fly",
+  "name": "Fly",
+  "version": "1.0.0",
+  "mainClass": "com.grishka.fly.FlyMod",
+  "description": "Double-tap space to fly: space goes up, Left Shift goes down."
+}
