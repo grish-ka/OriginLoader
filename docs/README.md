@@ -13,6 +13,7 @@ events, and ships with example mods.
 - [itemAPI](mods/itemapi.md): the items, inventory and hotbar library mod
 - [Origin Multiplayer](mods/originmultiplayer.md): the dedicated server and multiplayer client mod
 - [Fly](mods/fly.md): double-tap space to fly
+- [Claude Bridge](mods/claudebridge.md): lets Claude Code see and play the game through a local control port
 - [Changelog](changelog.md): what changed, newest first
 
 ## Overview
