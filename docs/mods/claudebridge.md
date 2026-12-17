@@ -19,6 +19,7 @@ While it is on, the top-right corner says `Claude bridge on :25580`, or what Cla
 | `-Dclaudebridge=on` | off | Start with the bridge on |
 | `-Dclaudebridge.port=N` | `25580` | The port |
 | `-Dclaudebridge.nograb=true` | false | Don't capture the mouse while playing, so the game doesn't take over the mouse while Claude plays |
+| `-Dclaudebridge.fps=N` | 0 (no cap) | At most N frames a second. Use it when you also play on the same computer: an uncapped second game can run at thousands of frames a second and slow yours down |
 
 ## Safety
 
