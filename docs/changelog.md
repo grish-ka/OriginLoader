@@ -17,6 +17,11 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 
 ### Added
 
+- Claude Bridge 0.1.0 (`examples/claudeBridge`), a new example mod. It lets Claude Code, or any
+  local program, see and play the game through an HTTP server on 127.0.0.1: screenshots, state,
+  block maps, and commands to walk, parkour-jump (`leap`), look, place, break, fill, press mod keys
+  and chat. It is off until F8 or `-Dclaudebridge=on`, and needs a token that changes each start.
+  It is not in the portable zip. See [Claude Bridge](mods/claudebridge.md).
 - A crosshair: a small "+" in the middle of the screen while playing, where blocks are placed and
   broken. It inverts the colours behind it, so it shows on sky, grass and rock. It is hidden on the
   title screen, the pause menu and other screens such as the inventory.
