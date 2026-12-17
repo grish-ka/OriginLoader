@@ -15,6 +15,25 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 
 ## [Unreleased]
 
+## [1.0.1-alpha.2] — 2026-12-17
+
+The bug fix of this alpha is the multiplayer server freeze. It also carries the macOS support and
+the title screen version line, merged since alpha.1.
+
+### Fixed
+
+- One player could freeze a multiplayer server for everyone (Origin Multiplayer 1.0.1). Packets
+  were written straight to the socket, under a lock, by whichever thread sent them. When a player
+  stopped reading (a frozen game, a stalled network), their socket buffers filled up and that
+  write blocked forever: the tick loop, the threads of the other players and new joins all
+  stopped. Each connection now has a send queue and its own writer thread, so sending never
+  waits. A player with 4096 packets waiting is dropped, with "Not reading" in the server log.
+  Closing a connection still sends the packets already queued, such as a kick message, and gives
+  up on them after 5 seconds; `stop` waits up to 2 seconds for its "Server stopped" messages.
+- New release test (`StalledClientTest`): a player who never reads, while another floods block
+  edits. Against Origin Multiplayer 1.0.0 the server stops reading after its buffers fill; with
+  1.0.1 the stalled player is dropped and the others carry on.
+
 ### Added
 
 - macOS support in the portable zip: LWJGL 2.9.3's macOS libraries (`liblwjgl.dylib`,

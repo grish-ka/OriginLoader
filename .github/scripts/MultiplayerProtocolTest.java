@@ -8,7 +8,7 @@ import java.util.Set;
 /**
  * Release check for Origin Multiplayer: drives a running dedicated server with scripted clients
  * (login, refusals, movement, block edits, chat, player list, leaving, rejoining).
- * Run: java -cp originMultiplayer-1.0.0.jar MultiplayerProtocolTest.java <port>
+ * Run: java -cp originMultiplayer-1.0.1.jar MultiplayerProtocolTest.java <port>
  */
 public class MultiplayerProtocolTest {
     static int port;

@@ -112,6 +112,8 @@ jobs:
           for i in $(seq 1 30); do grep -q "listening on port" mptest/server.log && break; sleep 1; done
           status=0
           java -cp "$(ls smoke/.minecraft/mods/originMultiplayer-*.jar)" .github/scripts/MultiplayerProtocolTest.java 25599 || status=$?
+          # One player who stops reading must not freeze the server for the others
+          java -cp "$(ls smoke/.minecraft/mods/originMultiplayer-*.jar)" .github/scripts/StalledClientTest.java 25599 || status=$?
           echo stop >&3
           timeout 30 tail --pid=$server -f /dev/null || { echo "::error::Server did not stop on the stop command"; kill $server; status=1; }
           echo "--- server log"; cat mptest/server.log

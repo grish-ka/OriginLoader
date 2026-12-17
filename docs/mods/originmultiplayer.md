@@ -1,6 +1,6 @@
 # Origin Multiplayer
 
-Origin Multiplayer (`examples/originMultiplayer`, mod id `originmp`, version 1.0.0) lets several
+Origin Multiplayer (`examples/originMultiplayer`, mod id `originmp`, version 1.0.1) lets several
 players share one world on a **dedicated server**. Everyone sees the others move, block edits are
 shared, and there is chat and a player list.
 
@@ -31,7 +31,7 @@ From a **source checkout**, build and run it with Gradle; the world goes in `bui
 Or run the jar **anywhere**, with any world file:
 
 ```
-java -jar originMultiplayer-1.0.0.jar [--port 25570] [--world world.dat] [--max-players 8]
+java -jar originMultiplayer-1.0.1.jar [--port 25570] [--world world.dat] [--max-players 8]
 ```
 
 | Option | Default | Meaning |
@@ -110,6 +110,9 @@ Details:
   [tick hook](../reference/events.md#tick), on the game thread.
 - Every 2 seconds the server sends a keep-alive (which measures ping) and the player list. A client
   that sends nothing for 30 seconds is dropped.
+- Sending never waits for the network. Each connection has a queue and its own writer thread, so a
+  player whose game or network stalls cannot hold up the server or the other players. If 4096
+  packets are waiting for one player, that player is dropped ("Not reading" in the server log).
 - Block ids are sent as they are. A mod that adds blocks (helloMod, for example) must be installed on
   every client, or those blocks show wrong for players without it.
 
