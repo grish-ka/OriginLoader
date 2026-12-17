@@ -111,7 +111,8 @@ one. Screens render with the same 2D state as the HUD: pixel coordinates, origin
 | Member | Description |
 | --- | --- |
 | `ModLoader.getMods()` | Every mod jar as a `ModInfo` (`id`, `name`, `version`, `description`, `fileName`, `isLoaded()`, `error`) |
-| `OriginVersion.get()` | The running OriginLoader version, e.g. `1.0.0` |
+| `OriginVersion.get()` | The running OriginLoader version, e.g. `1.0.1-alpha.1`, also when running from source |
+| `OriginVersion.isDev()` | True when not running from the built jar (`gradlew run`, an IDE) |
 | `RubyDung.getInstance()` | The game: `quit()`, `saveLevel()`, `getLevel()`, `getPlayer()` |
 | `TextField` | One-line text box: `render()`, forward `mouseClicked` and `keyPressed` to it, `getText()` / `setText()`, `focused`, `maxLength`, `placeholder`. Key repeat is on while a screen is open |
 | `Level.getBlocks()` / `setBlocks(byte[])` | Copy out or replace every block at once (`(y * height + z) * width + x`); `setBlocks` recalculates light and redraws |

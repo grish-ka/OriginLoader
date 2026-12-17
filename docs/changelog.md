@@ -15,6 +15,13 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 
 ## [Unreleased]
 
+### Changed
+
+- The title screen's corner shows the version when the game runs from source too:
+  `OriginLoader dev 1.0.1-alpha.1` from `gradlew run` or an IDE, instead of `OriginLoader dev`.
+  The build writes the version into `origin-version.properties`, which `OriginVersion.get()`
+  reads when the jar manifest is absent. New `OriginVersion.isDev()`.
+
 ## [1.0.1-alpha.1] — 2026-12-16
 
 The first 1.0.1 alpha. Each 1.0.1 alpha fixes one bug; 1.0.1 collects them.
