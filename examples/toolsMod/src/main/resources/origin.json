@@ -1,0 +1,7 @@
+{
+  "id": "tools",
+  "name": "Tools",
+  "version": "1.0.0",
+  "mainClass": "com.grishka.tools.ToolsMod",
+  "description": "A pickaxe, an axe and a sword for itemAPI. Needs itemAPI."
+}
