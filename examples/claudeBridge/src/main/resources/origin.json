@@ -1,0 +1,7 @@
+{
+  "id": "claudebridge",
+  "name": "Claude Bridge",
+  "version": "0.1.0",
+  "mainClass": "com.grishka.claudebridge.ClaudeBridgeMod",
+  "description": "Lets Claude Code play: a local control port (off by default, F8) for screenshots, looking around, walking and building."
+}
