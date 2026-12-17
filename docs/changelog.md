@@ -15,6 +15,12 @@ Group entries under **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed
 
 ## [Unreleased]
 
+### Added
+
+- Tools 1.0.0 (`examples/toolsMod`), a new example mod for itemAPI: a pickaxe that breaks rock
+  3x3x3, an axe that chops a whole stacked column, and a sword that dashes forward instead of
+  breaking blocks. It is not in the portable zip. See [Tools](mods/tools.md).
+
 ## [1.0.1-alpha.2] — 2026-12-17
 
 The bug fix of this alpha is the multiplayer server freeze. It also carries the macOS support and
