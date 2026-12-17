@@ -19,6 +19,8 @@ doesn't check how players move.
 
 `FlyMod.isFlying()` and `FlyMod.setFlying(boolean)` read and change it from another mod.
 
+It comes in the portable zip, and each release also has it as a separate download.
+
 ## Building
 
 ```

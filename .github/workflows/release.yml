@@ -71,7 +71,8 @@ jobs:
       run: |
           mkdir -p release
           cp build/distributions/*-Portable*.zip build/distributions/*-MDK*.zip release/
-          cp examples/itemAPI/build/libs/*.jar examples/helloMod/build/libs/*.jar examples/originMultiplayer/build/libs/*.jar release/
+          cp examples/itemAPI/build/libs/*.jar examples/helloMod/build/libs/*.jar examples/originMultiplayer/build/libs/*.jar \
+             examples/toolsMod/build/libs/*.jar examples/sprintMod/build/libs/*.jar examples/flyMod/build/libs/*.jar release/
           ls -l release
 
     - name: Smoke test the portable zip
@@ -91,7 +92,8 @@ jobs:
           for d in worlds logs config; do
             test ! -e "smoke/.minecraft/$d" || { echo "::error::Portable zip carries a local .minecraft/$d"; exit 1; }
           done
-          ls smoke/.minecraft/mods/itemAPI-*.jar smoke/.minecraft/mods/helloMod-*.jar smoke/.minecraft/mods/originMultiplayer-*.jar
+          ls smoke/.minecraft/mods/itemAPI-*.jar smoke/.minecraft/mods/helloMod-*.jar smoke/.minecraft/mods/originMultiplayer-*.jar \
+             smoke/.minecraft/mods/toolsMod-*.jar smoke/.minecraft/mods/sprintMod-*.jar smoke/.minecraft/mods/flyMod-*.jar
           java -Duser.home="$PWD/smoke" -cp smoke/.minecraft/versions/rd-132211.jar .github/scripts/SmokeLoad.java
 
     - name: Test that the world saves and loads

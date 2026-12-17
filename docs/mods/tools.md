@@ -21,6 +21,8 @@ into your inventory, the same as the block you broke.
 The extra blocks are ordinary block changes, so the server sends them to everyone. Only the
 players who want the tools need the mod; the server doesn't.
 
+It comes in the portable zip, and each release also has it as a separate download.
+
 ## Building
 
 ```
