@@ -1,0 +1,55 @@
+plugins {
+    id 'java'
+    id 'com.grishka.OriginMod'
+}
+
+group = 'com.grishka'
+version = '1.0.0'
+
+originMod {
+    MODID = 'tools'
+    MODVERSION = '1.0.0'
+}
+
+base {
+    archivesName = 'toolsMod'   // -> build/libs/toolsMod-1.0.0.jar
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+    flatDir {
+        // LWJGL 2 from the loader's lib folder
+        dirs '../../src/lib'
+    }
+}
+
+// Compile against the newest loader jar only: build/libs can hold stale jars from older versions.
+def loaderJar = files({
+    def jars = fileTree(dir: '../../build/libs', include: ['*.jar']).files
+    jars.isEmpty() ? [] : [jars.max { it.lastModified() }]
+})
+// itemAPI is a separate mod: compile against its jar, don't bundle it
+def itemApiJar = files({
+    def jars = fileTree(dir: '../itemAPI/build/libs', include: ['*.jar']).files
+    jars.isEmpty() ? [] : [jars.max { it.lastModified() }]
+})
+
+dependencies {
+    compileOnly loaderJar
+    compileOnly itemApiJar
+    compileOnly name: 'lwjgl'
+    compileOnly name: 'lwjgl_util'
+}
+
+jar {
+    dependsOn 'verifyTextures'
+    manifest {
+        attributes 'Origin-Mod-Class': 'com.grishka.tools.ToolsMod'
+    }
+}
