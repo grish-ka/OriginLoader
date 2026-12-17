@@ -44,6 +44,8 @@ public class ClaudeBridgeMod {
             Font.drawShadow(Font.trim(line, w / 2, 2), w - 10 - Math.min(Font.width(line, 2), w / 2), 10, 2, 0xFFB070);
         });
 
+        OriginEvents.registerPostInit(ACTIONS::hookChat);
+
         if ("on".equalsIgnoreCase(System.getProperty("claudebridge"))) start();
     }
 

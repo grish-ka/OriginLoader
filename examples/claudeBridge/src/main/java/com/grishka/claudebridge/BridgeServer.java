@@ -35,10 +35,12 @@ final class BridgeServer {
         GET  /blocks?x0=&y0=&z0=&x1=&y1=&z1=  block ids, one text layer per y, top layer first
         GET  /top?x0=&z0=&x1=&z1=          the highest block's y for each column
         GET  /screenshot[?max=960]        the last frame as PNG, at most max pixels wide
+        GET  /chat[?since=N]              multiplayer chat lines after number N, then next=<last number>
         POST /do                          commands, one per line; waits until they are done
 
         Commands:
           play                       close the title screen or any open screen
+          quit                       close the game (leaves the server)
           look <yaw> <pitch>         yaw 0 = towards -z, 90 = +x; pitch -90 up .. 90 down
           lookat <x> <y> <z>         face a point (use .5 for a block's centre)
           walk <x> <z> [ticks]       walk there, jumping over 1-block steps (default up to 400 ticks)
@@ -50,6 +52,7 @@ final class BridgeServer {
           fill <x0> <y0> <z0> <x1> <y1> <z1> <tile>   set a box of blocks directly (at most 65536)
           key <name|code>            press and release a key for mods, e.g. key 1, key E
           slot <1-9>                 same as key 1..9
+          walkto <player> [ticks]    walk up to another player on the server
           chat <text>                say something on a multiplayer server
           wait <ticks>               20 ticks = 1 second
         """;
@@ -77,7 +80,16 @@ final class BridgeServer {
             return t;
         }));
         this.http.createContext("/", this::handle);
-        this.http.start();
+        // HttpServer's dispatcher thread copies the daemon flag of the thread that starts it. Start
+        // it from a daemon thread, or it keeps the JVM running after the game window is closed.
+        Thread starter = new Thread(this.http::start, "claudebridge-start");
+        starter.setDaemon(true);
+        starter.start();
+        try {
+            starter.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     int port() {
@@ -116,6 +128,7 @@ final class BridgeServer {
                     num(q, "x0"), num(q, "y0"), num(q, "z0"), num(q, "x1"), num(q, "y1"), num(q, "z1")), 10));
                 case "GET /top" -> send(ex, 200, "text/plain", this.actions.call(() -> this.actions.top(
                     num(q, "x0"), num(q, "z0"), num(q, "x1"), num(q, "z1")), 10));
+                case "GET /chat" -> send(ex, 200, "text/plain", this.actions.chatSince(q.containsKey("since") ? num(q, "since") : 0));
                 case "GET /screenshot" -> {
                     int max = q.containsKey("max") ? num(q, "max") : 960;
                     byte[] png = this.actions.call(() -> this.actions.screenshot(max), 10);

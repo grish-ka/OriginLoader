@@ -22,6 +22,8 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 /**
  * The client's side of a server connection. A background thread reads packets into a queue; the
@@ -69,6 +71,13 @@ public final class MultiplayerClient {
 
     public static Collection<RemotePlayer> getPlayers() {
         return Collections.unmodifiableCollection(PLAYERS.values());
+    }
+
+    private static final java.util.List<Consumer<String>> CHAT_LISTENERS = new CopyOnWriteArrayList<>();
+
+    /** Calls {@code listener} on the game thread with every chat line the server sends. */
+    public static void addChatListener(Consumer<String> listener) {
+        CHAT_LISTENERS.add(listener);
     }
 
     public static Packet.PlayerList.Entry[] getPlayerList() {
@@ -216,6 +225,13 @@ public final class MultiplayerClient {
             }
         } else if (p instanceof Packet.Chat c) {
             ChatHud.add(c.text());
+            for (Consumer<String> l : CHAT_LISTENERS) {
+                try {
+                    l.accept(c.text());
+                } catch (RuntimeException e) {
+                    OriginLogger.LOGGER.warning("[originmp] Chat listener failed: " + e);
+                }
+            }
         } else if (p instanceof Packet.KeepAlive k) {
             Connection c = connection;
             if (c != null) c.trySend(k);

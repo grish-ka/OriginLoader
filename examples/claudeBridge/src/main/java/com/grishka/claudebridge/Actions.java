@@ -179,6 +179,10 @@ final class Actions {
                 Screens.close();
                 return Step.now("play: closed " + s.getClass().getSimpleName());
             }
+            case "quit": {
+                game().quit();
+                return Step.now("quit: closing the game");
+            }
             case "look": {
                 need(a, 3);
                 p.yRot = f(a[1]);
@@ -264,6 +268,33 @@ final class Actions {
                 OriginEvents.fireKey(key, false);
                 return Step.now(cmd + " " + a[1] + (used ? "" : " (no mod used it)"));
             }
+            case "walkto": {
+                need(a, 2);
+                String name = a[1];
+                int maxTicks = a.length > 2 ? i(a[2]) : 600;
+                float[] at = playerPos(name);
+                if (at == null) return Step.now("walkto: no player called " + name + " is here");
+                // Walk to just in front of them, re-aiming at where they are now every second
+                return new Step(true) {
+                    Step leg;
+                    int ticks;
+
+                    String tick() {
+                        if (ticks++ % 20 == 0 || leg == null) {
+                            float[] now = playerPos(name);
+                            if (now == null) return "walkto: " + name + " left";
+                            float dx = p.x - now[0], dz = p.z - now[2];
+                            float d = (float) Math.sqrt(dx * dx + dz * dz);
+                            if (d < 2.0F) return "walkto: next to " + name + " at " + pos(p);
+                            leg = walk(p, now[0] + dx / d * 1.5F, now[2] + dz / d * 1.5F, maxTicks);
+                        }
+                        if (ticks > maxTicks) return "walkto: stopped after " + maxTicks + " ticks at " + pos(p);
+                        String r = leg.tick();
+                        if (r != null) leg = null;
+                        return null;
+                    }
+                };
+            }
             case "chat": {
                 String text = line.trim().substring(4).trim();
                 if (text.isEmpty()) throw new IllegalArgumentException("chat needs some text");
@@ -319,6 +350,87 @@ final class Actions {
         }
     }
 
+    // ---------------------------------------------------------------- multiplayer (through Origin Multiplayer, if installed)
+
+    private static final int CHAT_KEPT = 500;
+    private final List<String> chatLog = new ArrayList<>();
+    private int chatFirstSeq = 1;
+
+    /** Hooks into Origin Multiplayer's chat. Call after all mods loaded. */
+    void hookChat() {
+        try {
+            Class<?> client = mpClient();
+            client.getMethod("addChatListener", java.util.function.Consumer.class)
+                .invoke(null, (java.util.function.Consumer<String>) this::onChat);
+        } catch (ClassNotFoundException e) {
+            // Origin Multiplayer is not installed: no chat
+        } catch (ReflectiveOperationException e) {
+            com.mojang.rubydung.OriginLogger.LOGGER.warning("[claudebridge] Can't read chat: " + e);
+        }
+    }
+
+    private synchronized void onChat(String line) {
+        this.chatLog.add(line);
+        while (this.chatLog.size() > CHAT_KEPT) {
+            this.chatLog.remove(0);
+            this.chatFirstSeq++;
+        }
+    }
+
+    /**
+     * Chat lines after number {@code since}, one per line as "number TAB text", then
+     * "next=N": pass N as since next time.
+     */
+    synchronized String chatSince(int since) {
+        StringBuilder out = new StringBuilder();
+        int start = Math.max(since + 1, this.chatFirstSeq);
+        for (int seq = start; seq < this.chatFirstSeq + this.chatLog.size(); seq++) {
+            out.append(seq).append('\t').append(this.chatLog.get(seq - this.chatFirstSeq)).append('\n');
+        }
+        return out.append("next=").append(this.chatFirstSeq + this.chatLog.size() - 1).append('\n').toString();
+    }
+
+    private static Class<?> mpClient() throws ClassNotFoundException {
+        return Class.forName("com.grishka.originmp.client.MultiplayerClient", true, Actions.class.getClassLoader());
+    }
+
+    /** Eye position of the named player (case ignored), or null. */
+    private static float[] playerPos(String name) {
+        try {
+            for (Object rp : (java.util.Collection<?>) mpClient().getMethod("getPlayers").invoke(null)) {
+                Class<?> c = rp.getClass();
+                if (((String) c.getField("name").get(rp)).equalsIgnoreCase(name)) {
+                    return new float[] {c.getField("x").getFloat(rp), c.getField("y").getFloat(rp), c.getField("z").getFloat(rp)};
+                }
+            }
+        } catch (ReflectiveOperationException | ClassCastException ignored) {
+        }
+        return null;
+    }
+
+    private static String multiplayerJson() {
+        try {
+            Class<?> client = mpClient();
+            if (!(Boolean) client.getMethod("isConnected").invoke(null)) return "{\"connected\": false}";
+            StringBuilder j = new StringBuilder("{\"connected\": true, \"server\": ")
+                .append(quote(String.valueOf(client.getMethod("getServerAddress").invoke(null)))).append(", \"players\": [");
+            boolean first = true;
+            for (Object rp : (java.util.Collection<?>) client.getMethod("getPlayers").invoke(null)) {
+                Class<?> c = rp.getClass();
+                j.append(first ? "" : ", ").append("{\"name\": ").append(quote((String) c.getField("name").get(rp)))
+                    .append(", \"x\": ").append(fmt(c.getField("x").getFloat(rp)))
+                    .append(", \"y\": ").append(fmt(c.getField("y").getFloat(rp)))
+                    .append(", \"z\": ").append(fmt(c.getField("z").getFloat(rp))).append('}');
+                first = false;
+            }
+            return j.append("]}").toString();
+        } catch (ClassNotFoundException e) {
+            return "null";
+        } catch (ReflectiveOperationException | ClassCastException e) {
+            return quote("error: " + e);
+        }
+    }
+
     // ---------------------------------------------------------------- queries
 
     String stateJson() {
@@ -346,6 +458,7 @@ final class Actions {
         for (Tile t : Tile.tiles) if (t != null) ids.add(t.id);
         j.append("  \"tileIds\": ").append(ids).append(",\n");
         j.append("  \"window\": {\"width\": ").append(g.getWidth()).append(", \"height\": ").append(g.getHeight()).append("},\n");
+        j.append("  \"multiplayer\": ").append(multiplayerJson()).append(",\n");
         j.append("  \"busy\": ").append(this.doing == null ? "null" : quote(this.doing)).append('\n');
         return j.append("}\n").toString();
     }
